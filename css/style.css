@@ -46,6 +46,9 @@ button { font: inherit; color: inherit; }
 .lang { display: flex; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; }
 .lang button { border: 0; background: none; padding: 4px 9px; font-size: 12px; font-weight: 600; color: var(--muted); cursor: pointer; }
 .lang button.on { background: var(--surface); color: var(--ink); }
+.mode button { font-size: 14px; padding: 3px 9px; min-width: 30px; }
+.topbar .mode + .lang { margin-left: 0; }
+@media (max-width: 600px) { .topbar .mode { margin-left: auto; } }
 
 /* ---------- Bediening ---------- */
 .app { max-width: 1120px; margin: 0 auto; padding: 24px 24px 72px; }
@@ -233,13 +236,78 @@ button { font: inherit; color: inherit; }
 .mt-res { font-weight: 700; }
 .solved .mt-num { background: var(--good); }
 
+/* ---------- Speurpuzzel ---------- */
+.sp { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(280px, 1fr); gap: 44px; align-items: start; }
+.sp-story { background: var(--surface); border-radius: var(--radius); padding: 12px 16px; margin-bottom: 18px; }
+.sp-story h2 { margin: 0 0 4px; font-size: 17px; }
+.sp-story p { margin: 0; font-size: 14px; color: var(--muted); }
+.sp-grid {
+  display: grid; grid-template-columns: repeat(var(--n), 1fr); width: min(100%, calc(var(--n) * 76px));
+  margin: 0 auto; border: 2.5px solid var(--ink); container-type: inline-size; user-select: none;
+}
+.sp-cell {
+  position: relative; aspect-ratio: 1; cursor: pointer;
+  background: hsla(var(--hue), 75%, 58%, .2);
+  border-right: 1px solid color-mix(in srgb, var(--ink) 14%, transparent);
+  border-bottom: 1px solid color-mix(in srgb, var(--ink) 14%, transparent);
+  display: flex; align-items: center; justify-content: center;
+}
+.sp-cell.br { border-right: 2.5px solid var(--ink); }
+.sp-cell.bb { border-bottom: 2.5px solid var(--ink); }
+.sp-room {
+  position: absolute; top: 3%; left: 5%; z-index: 2; pointer-events: none; line-height: 1;
+  font-size: max(8px, calc(100cqw / var(--n) * .13)); font-weight: 600; color: var(--muted); white-space: nowrap;
+}
+.sp-obj { font-size: calc(100cqw / var(--n) * .42); line-height: 1; }
+.sp-cell.has-token .sp-obj { position: absolute; right: 6%; bottom: 4%; font-size: calc(100cqw / var(--n) * .24); }
+.sp-slot { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; pointer-events: none; }
+.sp-token {
+  display: inline-flex; align-items: center; justify-content: center; border-radius: 50%;
+  width: calc(100cqw / var(--n) * .56); height: calc(100cqw / var(--n) * .56);
+  font-size: calc(100cqw / var(--n) * .28); font-weight: 700; color: #fff;
+  background: hsl(var(--h, 210), 62%, 46%); box-shadow: 0 1px 3px rgba(0,0,0,.25);
+}
+.sp-token.victim { background: none; box-shadow: none; font-size: calc(100cqw / var(--n) * .46); }
+.sp-token.conflict { outline: 3px solid var(--wrong); outline-offset: 1px; }
+.sp-token.wrong { opacity: .45; outline: 2px dashed var(--wrong); }
+.sp-mark { color: var(--muted); font-size: calc(100cqw / var(--n) * .3); }
+.sp-cell.target:hover { box-shadow: inset 0 0 0 3px var(--accent); }
+.sp-cell.nope { animation: nope .4s; }
+@keyframes nope { 25%, 75% { transform: translateX(-3px); } 50% { transform: translateX(3px); } }
+.solved .sp-grid { border-color: var(--good); }
+.sp-side h3 { margin: 0 0 8px; font-size: 12px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+.sp-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; }
+.sp-list > li { padding: 8px 10px; border-radius: 10px; cursor: pointer; border: 1px solid transparent; }
+.sp-list > li:hover { background: var(--surface); }
+.sp-list > li.on { background: var(--hl); border-color: var(--accent); }
+.sp-list > li.placed .sp-head strong { color: var(--muted); }
+.sp-head { display: flex; align-items: center; gap: 8px; }
+.sp-head .sp-token { width: 24px; height: 24px; font-size: 12px; }
+.sp-head .sp-token.victim { font-size: 20px; }
+.sp-clues { list-style: none; margin: 4px 0 0 32px; padding: 0; font-size: 14px; }
+.sp-clues li { padding: 1px 0; }
+.sp-clues li.none { color: var(--muted); font-style: italic; }
+.sp-accuse { margin-top: 18px; }
+.sp-accuse-row { display: flex; flex-wrap: wrap; gap: 6px; }
+.sp-accuse .btn { display: inline-flex; align-items: center; gap: 6px; }
+.sp-accuse .sp-token { width: 20px; height: 20px; font-size: 10px; }
+.sp-verdict { font-size: 18px; font-weight: 700; background: var(--good); padding: 10px 14px; border-radius: var(--radius); margin: 0; }
+.sp-rules { margin-top: 20px; font-size: 13px; color: var(--muted); }
+.sp-rules p { margin: 0 0 6px; }
+
 /* ---------- Responsief ---------- */
 @media (min-width: 861px) {
   .cw-clues { position: sticky; top: 20px; max-height: calc(100vh - 40px); overflow: auto; padding-right: 4px; }
 }
 @media (max-width: 860px) {
-  .cw, .ws { grid-template-columns: 1fr; gap: 28px; }
+  .cw, .ws, .sp { grid-template-columns: 1fr; gap: 28px; }
   .cw-current { position: sticky; top: 0; z-index: 3; box-shadow: 0 4px 12px rgba(0,0,0,.04); }
+}
+/* Tabbladen op een eigen regel zodra ze niet meer naast het logo passen (geen afgesneden tab) */
+@media (max-width: 1040px) {
+  .topbar { flex-wrap: wrap; row-gap: 10px; }
+  .types { order: 3; flex-basis: 100%; }
+  .topbar .mode { margin-left: auto; }
 }
 @media (max-width: 600px) {
   .topbar { padding: 12px 16px; gap: 12px; flex-wrap: wrap; }
@@ -310,4 +378,14 @@ button { font: inherit; color: inherit; }
   .mt-grid.print .mt-num { border: 1pt solid #000; }
   .mt-grid.print .mt-num.given { background: none; border-color: transparent; }
   .mt-grid.print .mt-num.revealed { color: #000; }
+  .sp-print { display: grid; grid-template-columns: 1.1fr 1fr; gap: 8mm; align-items: start; margin-top: 4mm; }
+  .sp-grid.print { width: 100%; border-color: #000; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  .sp-grid.print.small { width: min(60%, calc(var(--n) * 14mm)); margin: 4mm 0; }
+  .sp-grid.print .sp-cell { cursor: default; }
+  .sp-grid.print .sp-cell.br { border-right-color: #000; }
+  .sp-grid.print .sp-cell.bb { border-bottom-color: #000; }
+  .sp-grid.print .sp-token { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  .sp-print .sp-list > li { padding: 1.5mm 0; break-inside: avoid; }
+  .sp-print .sp-clues { font-size: 10pt; margin-left: 8mm; }
+  .sp-answer { font-size: 13pt; font-weight: 600; margin-top: 6mm; }
 }

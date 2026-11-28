@@ -148,3 +148,11 @@ html[data-theme="contrast"] .cell .l, html[data-theme="contrast"] .ws-cell { fon
 html[data-theme="contrast"] .cw-clues h3, html[data-theme="contrast"] .ws-side h3 { color: #000; font-weight: 900; }
 html[data-theme="contrast"] .mt-num { border-radius: 0; border-width: 2px; }
 html[data-theme="contrast"] .ws-grid { border: 2px solid #000; border-radius: 0; }
+
+/* Donker: details per puzzelsoort */
+html[data-theme="donker"] .ws-lines line.found { opacity: .42; }
+html[data-theme="donker"] .ws-lines line.sel { opacity: .5; }
+html[data-theme="donker"] .cw-current { box-shadow: none; }
+html[data-theme="donker"] .void.block { outline-color: var(--line-strong); }
+html[data-theme="donker"] .mt-in:focus { color: #fff; }
+html[data-theme="donker"] img, html[data-theme="donker"] .emoji { filter: none; }

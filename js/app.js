@@ -97,6 +97,7 @@
     $("print").textContent = t("print");
     $("printSolutionLabel").textContent = t("withSolution");
     document.querySelectorAll("#lang button").forEach((b) => b.classList.toggle("on", b.dataset.lang === P.lang));
+    renderMode();
   }
 
   function renderTabs() {
@@ -108,6 +109,9 @@
       b.onclick = () => { if (id !== state.type) { state.type = id; state.help = null; state.trans = null; state.seed = newSeed(); build(); } };
       nav.append(b);
     });
+    // Op smalle schermen scrollt de rij tabs; zorg dat het actieve tabblad helemaal zichtbaar is.
+    const on = nav.querySelector(".on");
+    if (on && nav.scrollWidth > nav.clientWidth) nav.scrollLeft = on.offsetLeft - nav.offsetLeft - 16;
   }
 
   function renderLevels() {
@@ -164,6 +168,7 @@
       onHint: (w) => { state.hints += w || 1; timerStart(); },
       onRevealAll: () => { state.revealedAll = true; },
       onSolved,
+      toast,
     });
     renderToolbar();
 
@@ -190,6 +195,25 @@
     const l = e.target.closest("button")?.dataset.lang;
     if (l && l !== P.lang) { P.setLang(l); state.help = null; state.trans = null; build(); }
   });
+  /* ---------- Licht / donker ---------- */
+  function renderMode() {
+    const box = $("mode"), T = window.PuzzelTheme;
+    if (!T || T.locked) { box.hidden = true; return; }
+    const names = { light: t("modeLight"), dark: t("modeDark"), auto: t("modeAuto") };
+    box.setAttribute("aria-label", t("modeLight") + " / " + t("modeDark"));
+    box.querySelectorAll("button").forEach((b) => {
+      const on = b.dataset.mode === T.mode();
+      b.classList.toggle("on", on);
+      b.title = names[b.dataset.mode];
+      b.setAttribute("aria-label", names[b.dataset.mode]);
+      b.setAttribute("aria-pressed", on);
+    });
+  }
+  $("mode").addEventListener("click", (e) => {
+    const m = e.target.closest("button")?.dataset.mode;
+    if (m && window.PuzzelTheme) { window.PuzzelTheme.setMode(m); renderMode(); }
+  });
+
   $("print").onclick = () => {
     type().renderPrint($("print-area"), state.puzzle, {
       help: state.help, translate: state.trans, solution: $("printSolution").checked, subtitle: subtitle(),

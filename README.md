@@ -3,7 +3,7 @@
 Puzzels om meteen in te vullen of af te drukken, van beginnende lezer tot volwassene, in het Nederlands en Engels.
 Puur HTML/CSS/JavaScript: geen installatie, geen build-stap, werkt offline.
 
-**Puzzelsoorten:** kruiswoord · woordzoeker · sudoku · rekenpuzzel
+**Puzzelsoorten:** kruiswoord · woordzoeker · sudoku · rekenpuzzel · speurpuzzel
 **Extra:** timer, score met sterren, persoonlijk record per soort en niveau, NL/EN-wissel, printen (A4) met optionele oplossingspagina.
 
 ## Starten
@@ -47,6 +47,7 @@ js/puzzles/kruiswoord/            generator.js, view.js, kruiswoord.js
 js/puzzles/woordzoeker/           woordzoeker.js
 js/puzzles/sudoku/                sudoku.js
 js/puzzles/rekenen/               rekenen.js
+js/puzzles/speurpuzzel/           speurpuzzel.js (detective op een plattegrond, eigen variant op het murdoku-genre)
 js/app.js                         app-schil: tabs, taal, niveau, timer, score, printen, URL
 ```
 
@@ -54,3 +55,10 @@ js/app.js                         app-schil: tabs, taal, niveau, timer, score, p
 - **Woorden toevoegen:** zet een regel `woord|omschrijving` bij in het juiste niveau. Accenten worden automatisch verwijderd; IJ telt als twee vakjes.
 - **Nieuwe taal:** voeg teksten toe aan `P.STRINGS` in `core.js`, een woordenbestand in `js/data/`, en een knop in `index.html`.
 - **Nieuw puzzeltype:** maak een map in `js/puzzles/` die `Puzzel.register({ id, label, targets, create, mount, renderPrint })` aanroept en laad hem in `index.html`. `mount` geeft `{ tools, actions }` terug en roept `onStart`, `onHint`, `onRevealAll` en `onSolved` aan; timer, score en werkbalk komen dan vanzelf mee.
+
+## Speurpuzzel
+
+Plattegrond met kamers en meubels. In elke rij en kolom staat precies één persoon (of het "slachtoffer").
+Op plant, kast en tafel kan niemand staan; op stoel en bed wel. De dader is de enige die samen met het
+slachtoffer in een kamer was. Verhaal per niveau: taart (5–9), diamant (9–12), moord in het landhuis (12+).
+De generator kiest net zoveel aanwijzingen dat er precies één oplossing is (gecontroleerd met een oplosser).
