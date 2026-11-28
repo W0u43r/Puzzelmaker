@@ -16,8 +16,19 @@
     stoel: { emoji: "🪑", free: true },
     bed:   { emoji: "🛏️", free: true },
     plant: { emoji: "🪴" },
-    kast:  { emoji: "🗄️" },
-    tafel: { emoji: "🍽️" },
+    // Voor kast en tafel bestaan geen duidelijke emoji's: eigen tekeningetjes in houtkleur.
+    kast: { svg: `<svg viewBox="0 0 24 24" aria-hidden="true">
+      <rect x="4" y="2" width="16" height="18.5" rx="1.6" fill="#c08a55" stroke="#6e4524" stroke-width="1.2"/>
+      <line x1="12" y1="2.6" x2="12" y2="19.9" stroke="#6e4524" stroke-width="1.1"/>
+      <circle cx="10.3" cy="11.2" r="0.95" fill="#3d2410"/><circle cx="13.7" cy="11.2" r="0.95" fill="#3d2410"/>
+      <rect x="5" y="20.5" width="2.2" height="1.8" fill="#6e4524"/><rect x="16.8" y="20.5" width="2.2" height="1.8" fill="#6e4524"/>
+    </svg>` },
+    tafel: { svg: `<svg viewBox="0 0 24 24" aria-hidden="true">
+      <rect x="1.8" y="7" width="20.4" height="3.2" rx="1" fill="#c08a55" stroke="#6e4524" stroke-width="1.2"/>
+      <rect x="4" y="10.2" width="2.3" height="10.6" fill="#a87446" stroke="#6e4524" stroke-width="1"/>
+      <rect x="17.7" y="10.2" width="2.3" height="10.6" fill="#a87446" stroke="#6e4524" stroke-width="1"/>
+      <rect x="6.3" y="13.2" width="11.4" height="1.6" fill="#a87446"/>
+    </svg>` },
   };
   const BLOCKED = ["plant", "kast", "tafel"], FREE = ["stoel", "bed"];
   const NO_BED = ["stoel", "plant", "kast", "tafel"];
@@ -472,6 +483,13 @@
 
   /* ---------------- Bord (scherm én print) ---------------- */
 
+  function objIcon(o) {
+    const sp = el("span", "sp-obj" + (isBlocked(o) ? " blocked" : ""));
+    if (OBJ[o].svg) sp.innerHTML = OBJ[o].svg; else sp.textContent = OBJ[o].emoji;
+    sp.title = L().obj[o];
+    return sp;
+  }
+
   function token(pz, p) {
     if (p === pz.n - 1) return el("span", "sp-token victim", pz.story.icon);
     const tk = el("span", "sp-token", L().names[p][0]);
@@ -492,7 +510,7 @@
       if (c < n - 1 && pz.rooms[i + 1] !== rm) d.classList.add("br");
       if (r < n - 1 && pz.rooms[i + n] !== rm) d.classList.add("bb");
       if (!labelled.has(rm)) { labelled.add(rm); d.append(el("span", "sp-room", P.lang === "en" ? ROOM(pz, rm).enL : ROOM(pz, rm).nlL)); }
-      if (pz.obj[i]) d.append(el("span", "sp-obj" + (isBlocked(pz.obj[i]) ? " blocked" : ""), OBJ[pz.obj[i]].emoji));
+      if (pz.obj[i]) d.append(objIcon(pz.obj[i]));
       d.append(el("span", "sp-slot"));
       g.append(d);
       cells.push(d);

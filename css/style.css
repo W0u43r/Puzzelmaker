@@ -258,7 +258,8 @@ button { font: inherit; color: inherit; }
   position: absolute; top: 3%; left: 5%; z-index: 2; pointer-events: none; line-height: 1;
   font-size: max(8px, calc(100cqw / var(--n) * .13)); font-weight: 600; color: var(--muted); white-space: nowrap;
 }
-.sp-obj { font-size: calc(100cqw / var(--n) * .42); line-height: 1; }
+.sp-obj { font-size: calc(100cqw / var(--n) * .42); line-height: 1; display: inline-flex; }
+.sp-obj svg { width: 1.2em; height: 1.2em; display: block; }
 .sp-cell.has-token .sp-obj { position: absolute; right: 6%; bottom: 4%; font-size: calc(100cqw / var(--n) * .24); }
 .sp-slot { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; pointer-events: none; }
 .sp-token {
