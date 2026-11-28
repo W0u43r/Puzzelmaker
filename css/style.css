@@ -301,7 +301,7 @@ button { font: inherit; color: inherit; }
 }
 @media (max-width: 860px) {
   .cw, .ws, .sp { grid-template-columns: 1fr; gap: 28px; }
-  .cw-current { position: sticky; top: 0; z-index: 3; box-shadow: 0 4px 12px rgba(0,0,0,.04); }
+  .cw-current { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 3; border: 1px solid var(--line); }
 }
 /* Tabbladen op een eigen regel zodra ze niet meer naast het logo passen (geen afgesneden tab) */
 @media (max-width: 1040px) {
@@ -310,8 +310,14 @@ button { font: inherit; color: inherit; }
   .topbar .mode { margin-left: auto; }
 }
 @media (max-width: 600px) {
-  .topbar { padding: 12px 16px; gap: 12px; flex-wrap: wrap; }
-  .types { order: 3; flex-basis: 100%; }
+  .topbar { padding: 12px 16px; gap: 12px; flex-wrap: wrap; padding-top: max(12px, env(safe-area-inset-top)); }
+  .types { order: 3; flex-basis: 100%; flex-wrap: wrap; overflow: visible; gap: 6px; }
+  .tab { padding: 6px 12px; background: var(--surface); }
+  .tab.on { background: var(--primary); }
+  .levels { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); width: 100%; overflow: visible; }
+  .level { padding: 7px 2px; text-align: center; white-space: normal; }
+  .level strong { font-size: 12.5px; }
+  .level span { font-size: 10.5px; }
   .lang { margin-left: auto; }
   .app { padding: 16px 16px 64px; }
   .controls { gap: 12px; }

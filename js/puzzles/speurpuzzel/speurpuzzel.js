@@ -20,65 +20,195 @@
     tafel: { emoji: "🍽️" },
   };
   const BLOCKED = ["plant", "kast", "tafel"], FREE = ["stoel", "bed"];
-  const ROOMS = ["keuken", "woonkamer", "slaapkamer", "badkamer", "bibliotheek", "tuin", "hal", "zolder"];
+  const NO_BED = ["stoel", "plant", "kast", "tafel"];
   const HUES = [28, 210, 120, 330, 268, 48, 180, 0];
 
   const TXT = {
-    nl: {
-      rooms: { keuken: "keuken", woonkamer: "woonkamer", slaapkamer: "slaapkamer", badkamer: "badkamer",
-               bibliotheek: "bibliotheek", tuin: "tuin", hal: "hal", zolder: "zolder" },
-      obj: { stoel: "stoel", bed: "bed", plant: "plant", kast: "kast", tafel: "tafel" },
-      names: ["Anna", "Bram", "Chris", "Daan", "Eva", "Fleur", "Gijs"],
-    },
-    en: {
-      rooms: { keuken: "kitchen", woonkamer: "living room", slaapkamer: "bedroom", badkamer: "bathroom",
-               bibliotheek: "library", tuin: "garden", hal: "hall", zolder: "attic" },
-      obj: { stoel: "chair", bed: "bed", plant: "plant", kast: "cupboard", tafel: "table" },
-      names: ["Alice", "Ben", "Chloe", "Dan", "Emma", "Finn", "Grace"],
-    },
+    nl: { obj: { stoel: "stoel", bed: "bed", plant: "plant", kast: "kast", tafel: "tafel" },
+          names: ["Anna", "Bram", "Chris", "Daan", "Eva", "Fleur", "Gijs"] },
+    en: { obj: { stoel: "chair", bed: "bed", plant: "plant", kast: "cupboard", tafel: "table" },
+          names: ["Alice", "Ben", "Chloe", "Dan", "Emma", "Finn", "Grace"] },
   };
 
-  const STORY = {
-    cake: {
-      icon: "🎂",
-      nl: { title: "Wie heeft de taart opgegeten?", victim: "De taart", verb: "stond", culprit: "snoepdief",
-            intro: "Op het feest is de taart verdwenen! Zet iedereen op de goede plek. Wie was er alleen met de taart in een kamer?",
-            rule: "De snoepdief is de enige die samen met de taart in een kamer was." },
-      en: { title: "Who ate the cake?", victim: "The cake", verb: "was", culprit: "cake thief",
-            intro: "The cake has vanished from the party! Put everyone in the right place. Who was alone in a room with the cake?",
-            rule: "The cake thief is the only person who was in a room with the cake." },
-    },
-    diamond: {
-      icon: "💎",
-      nl: { title: "Wie heeft de diamant gestolen?", victim: "De diamant", verb: "lag", culprit: "dief",
-            intro: "De kostbare diamant is weg! Ontdek waar iedereen was en wie er alleen bij de diamant was.",
-            rule: "De dief is de enige die samen met de diamant in een kamer was." },
-      en: { title: "Who stole the diamond?", victim: "The diamond", verb: "was", culprit: "thief",
-            intro: "The precious diamond is gone! Work out where everyone was and who was alone with the diamond.",
-            rule: "The thief is the only person who was in a room with the diamond." },
-    },
-    murder: {
-      icon: "💀",
-      nl: { title: "Moord in het landhuis", victim: "Het slachtoffer", verb: "lag", culprit: "dader",
-            intro: "In het landhuis is een lichaam gevonden. Reconstrueer waar iedereen was en ontmasker de dader.",
-            rule: "De dader is de enige die samen met het slachtoffer in een kamer was." },
-      en: { title: "Murder at the manor", victim: "The victim", verb: "was", culprit: "murderer",
-            intro: "A body has been found in the manor. Reconstruct where everyone was and unmask the murderer.",
-            rule: "The murderer is the only person who was in a room with the victim." },
-    },
+  /*
+   * Verhalen per leeftijdsgroep. Elk verhaal heeft een eigen locatie met eigen kamers:
+   * [NL "in/op …", NL label, EN "in/on …", EN label]. Per puzzel kiest de generator er één.
+   */
+  const R = (nl, nlL, en, enL) => ({ nl, nlL, en, enL });
+  const HOUSE = [
+    R("in de keuken", "Keuken", "in the kitchen", "Kitchen"),
+    R("in de woonkamer", "Woonkamer", "in the living room", "Living room"),
+    R("in de slaapkamer", "Slaapkamer", "in the bedroom", "Bedroom"),
+    R("in de badkamer", "Badkamer", "in the bathroom", "Bathroom"),
+    R("in de tuin", "Tuin", "in the garden", "Garden"),
+    R("in de hal", "Hal", "in the hall", "Hall"),
+    R("op zolder", "Zolder", "in the attic", "Attic"),
+    R("in de speelkamer", "Speelkamer", "in the playroom", "Playroom"),
+  ];
+  const MANOR = [
+    R("in de bibliotheek", "Bibliotheek", "in the library", "Library"),
+    R("in de salon", "Salon", "in the drawing room", "Drawing room"),
+    R("in de eetkamer", "Eetkamer", "in the dining room", "Dining room"),
+    R("in de serre", "Serre", "in the conservatory", "Conservatory"),
+    R("in de wijnkelder", "Wijnkelder", "in the wine cellar", "Wine cellar"),
+    R("in de keuken", "Keuken", "in the kitchen", "Kitchen"),
+    R("in de biljartkamer", "Biljartkamer", "in the billiard room", "Billiard room"),
+    R("in de studeerkamer", "Studeerkamer", "in the study", "Study"),
+  ];
+
+  const STORIES = {
+    kids: [
+      { id: "taart", icon: "🎂", rooms: HOUSE,
+        nl: { title: "Wie heeft de taart opgegeten?", victim: "De taart", verb: "stond", culprit: "snoepdief",
+              intro: "Op het feest is de taart verdwenen! Zet iedereen op de goede plek. Wie was er alleen met de taart?" },
+        en: { title: "Who ate the cake?", victim: "The cake", culprit: "cake thief",
+              intro: "The cake has vanished from the party! Put everyone in the right place. Who was alone with the cake?" } },
+      { id: "knuffel", icon: "🧸", objects: NO_BED, rooms: [
+          R("in het klaslokaal", "Klas", "in the classroom", "Classroom"),
+          R("in de gymzaal", "Gymzaal", "in the gym", "Gym"),
+          R("in de aula", "Aula", "in the hall", "Hall"),
+          R("op de speelplaats", "Speelplaats", "in the playground", "Playground"),
+          R("in de kantine", "Kantine", "in the canteen", "Canteen"),
+          R("in de bibliotheek", "Bieb", "in the library", "Library"),
+          R("in de gang", "Gang", "in the corridor", "Corridor"),
+          R("in de lerarenkamer", "Lerarenkamer", "in the staff room", "Staff room")],
+        nl: { title: "Wie heeft de klassenknuffel verstopt?", victim: "De knuffel", verb: "lag", culprit: "grapjas",
+              intro: "De knuffel van de klas is zoek! Waar was iedereen in de pauze? Wie was er alleen met de knuffel?" },
+        en: { title: "Who hid the class teddy?", victim: "The teddy", culprit: "prankster",
+              intro: "The class teddy is missing! Where was everyone at break time? Who was alone with the teddy?" } },
+      { id: "bal", icon: "⚽", objects: NO_BED, rooms: [
+          R("in de kleedkamer", "Kleedkamer", "in the changing room", "Changing room"),
+          R("in de kantine", "Kantine", "in the clubhouse", "Clubhouse"),
+          R("op het veld", "Veld", "on the pitch", "Pitch"),
+          R("op de tribune", "Tribune", "in the stands", "Stands"),
+          R("in de douches", "Douches", "in the showers", "Showers"),
+          R("in het materiaalhok", "Materiaalhok", "in the kit room", "Kit room"),
+          R("bij de ingang", "Ingang", "at the entrance", "Entrance"),
+          R("op de parkeerplaats", "Parkeerplaats", "in the car park", "Car park")],
+        nl: { title: "Wie heeft de wedstrijdbal gepakt?", victim: "De bal", verb: "lag", culprit: "baldief",
+              intro: "Vlak voor de wedstrijd is de bal weg! Zoek uit waar iedereen was. Wie was er alleen met de bal?" },
+        en: { title: "Who took the match ball?", victim: "The ball", culprit: "ball thief",
+              intro: "Just before kick-off the ball is gone! Work out where everyone was. Who was alone with the ball?" } },
+      { id: "papegaai", icon: "🦜", objects: NO_BED, rooms: [
+          R("in het apenhuis", "Apenhuis", "in the monkey house", "Monkeys"),
+          R("in het aquarium", "Aquarium", "in the aquarium", "Aquarium"),
+          R("in het vogelhuis", "Vogelhuis", "in the bird house", "Birds"),
+          R("in het reptielenhuis", "Reptielen", "in the reptile house", "Reptiles"),
+          R("op de kinderboerderij", "Kinderboerderij", "at the petting zoo", "Petting zoo"),
+          R("in het restaurant", "Restaurant", "in the restaurant", "Restaurant"),
+          R("in de speeltuin", "Speeltuin", "in the playground", "Playground"),
+          R("bij de ingang", "Ingang", "at the entrance", "Entrance")],
+        nl: { title: "Wie liet de papegaai ontsnappen?", victim: "De papegaai", verb: "zat", culprit: "boosdoener",
+              intro: "In de dierentuin vliegt de papegaai rond! Wie heeft zijn kooitje opengedaan? Wie was er alleen met de papegaai?" },
+        en: { title: "Who let the parrot out?", victim: "The parrot", culprit: "culprit",
+              intro: "The parrot is flying around the zoo! Who opened its cage? Who was alone with the parrot?" } },
+    ],
+    mid: [
+      { id: "diamant", icon: "💎", rooms: MANOR,
+        nl: { title: "Wie heeft de diamant gestolen?", victim: "De diamant", verb: "lag", culprit: "dief",
+              intro: "De kostbare diamant is weg uit het landhuis! Ontdek waar iedereen was en wie er alleen bij de diamant was." },
+        en: { title: "Who stole the diamond?", victim: "The diamond", culprit: "thief",
+              intro: "The precious diamond has vanished from the manor! Work out where everyone was and who was alone with it." } },
+      { id: "schilderij", icon: "🖼️", objects: NO_BED, rooms: [
+          R("in de grote zaal", "Grote zaal", "in the great hall", "Great hall"),
+          R("in de beeldenzaal", "Beelden", "in the sculpture hall", "Sculptures"),
+          R("in de museumwinkel", "Winkel", "in the gift shop", "Gift shop"),
+          R("in het museumcafé", "Café", "in the café", "Café"),
+          R("in het depot", "Depot", "in the storeroom", "Storeroom"),
+          R("in het kantoor", "Kantoor", "in the office", "Office"),
+          R("in de garderobe", "Garderobe", "in the cloakroom", "Cloakroom"),
+          R("in het trappenhuis", "Trappenhuis", "in the stairwell", "Stairwell")],
+        nl: { title: "Wie heeft het schilderij gestolen?", victim: "Het schilderij", verb: "stond", culprit: "kunstrover",
+              intro: "In het museum is een beroemd schilderij verdwenen. Reconstrueer waar iedereen was en vind de kunstrover." },
+        en: { title: "Who stole the painting?", victim: "The painting", culprit: "art thief",
+              intro: "A famous painting has disappeared from the museum. Work out where everyone was and find the art thief." } },
+      { id: "schatkaart", icon: "🗺️", rooms: [
+          R("in de kapiteinshut", "Kapiteinshut", "in the captain's cabin", "Captain's cabin"),
+          R("in de kombuis", "Kombuis", "in the galley", "Galley"),
+          R("op het dek", "Dek", "on deck", "Deck"),
+          R("in het ruim", "Ruim", "in the hold", "Hold"),
+          R("in het kraaiennest", "Kraaiennest", "in the crow's nest", "Crow's nest"),
+          R("in de kruitkamer", "Kruitkamer", "in the powder room", "Powder room"),
+          R("in het slaapruim", "Slaapruim", "in the crew quarters", "Quarters"),
+          R("bij het roer", "Roer", "at the helm", "Helm")],
+        nl: { title: "Wie heeft de schatkaart gestolen?", victim: "De schatkaart", verb: "lag", culprit: "verrader",
+              intro: "Aan boord van het piratenschip is de schatkaart verdwenen! Wie van de bemanning is de verrader?" },
+        en: { title: "Who stole the treasure map?", victim: "The treasure map", culprit: "traitor",
+              intro: "The treasure map has vanished aboard the pirate ship! Which crew member is the traitor?" } },
+    ],
+    adult: [
+      { id: "landhuis", icon: "💀", rooms: MANOR,
+        nl: { title: "Moord in het landhuis", victim: "Het slachtoffer", verb: "lag", culprit: "dader",
+              intro: "In het landhuis is een lichaam gevonden. Reconstrueer waar iedereen was en ontmasker de dader." },
+        en: { title: "Murder at the manor", victim: "The victim", culprit: "murderer",
+              intro: "A body has been found in the manor. Reconstruct where everyone was and unmask the murderer." } },
+      { id: "cruise", icon: "🚢", rooms: [
+          R("op het promenadedek", "Dek", "on the promenade deck", "Deck"),
+          R("in het restaurant", "Restaurant", "in the restaurant", "Restaurant"),
+          R("in het casino", "Casino", "in the casino", "Casino"),
+          R("in de hut", "Hut", "in the cabin", "Cabin"),
+          R("bij het zwembad", "Zwembad", "by the pool", "Pool"),
+          R("in het theater", "Theater", "in the theatre", "Theatre"),
+          R("op de brug", "Brug", "on the bridge", "Bridge"),
+          R("in de bar", "Bar", "in the bar", "Bar")],
+        nl: { title: "Moord op de oceaan", victim: "Het slachtoffer", verb: "lag", culprit: "dader",
+              intro: "Midden op zee wordt een passagier dood gevonden. Niemand kon van boord. Wie van de gasten is de dader?" },
+        en: { title: "Murder on the ocean", victim: "The victim", culprit: "murderer",
+              intro: "In the middle of the sea a passenger is found dead. Nobody could leave the ship. Which guest did it?" } },
+      { id: "kasteel", icon: "🏰", rooms: [
+          R("in de troonzaal", "Troonzaal", "in the throne room", "Throne room"),
+          R("in de kerker", "Kerker", "in the dungeon", "Dungeon"),
+          R("in de wapenzaal", "Wapenzaal", "in the armoury", "Armoury"),
+          R("in de kapel", "Kapel", "in the chapel", "Chapel"),
+          R("in de keuken", "Keuken", "in the kitchen", "Kitchen"),
+          R("in de torenkamer", "Toren", "in the tower", "Tower"),
+          R("op de binnenplaats", "Binnenplaats", "in the courtyard", "Courtyard"),
+          R("in de ridderzaal", "Ridderzaal", "in the knights' hall", "Knights' hall")],
+        nl: { title: "Moord in het kasteel", victim: "De graaf", verb: "lag", culprit: "dader",
+              intro: "Tijdens het banket wordt de graaf dood aangetroffen. De poort was dicht. Wie van de gasten is de dader?" },
+        en: { title: "Murder at the castle", victim: "The count", culprit: "murderer",
+              intro: "During the banquet the count is found dead. The gate was shut. Which of the guests is the murderer?" } },
+      { id: "hotel", icon: "🏨", rooms: [
+          R("in de lobby", "Lobby", "in the lobby", "Lobby"),
+          R("in de bar", "Bar", "in the bar", "Bar"),
+          R("in het restaurant", "Restaurant", "in the restaurant", "Restaurant"),
+          R("in de suite", "Suite", "in the suite", "Suite"),
+          R("in de sauna", "Sauna", "in the sauna", "Sauna"),
+          R("in de fitnessruimte", "Fitness", "in the gym", "Gym"),
+          R("in de keuken", "Keuken", "in the kitchen", "Kitchen"),
+          R("in de wasserij", "Wasserij", "in the laundry", "Laundry")],
+        nl: { title: "De laatste gast", victim: "De hoteleigenaar", verb: "lag", culprit: "dader",
+              intro: "In het grand hotel wordt de eigenaar 's nachts dood gevonden. Alle gasten hebben een verhaal. Wie liegt er?" },
+        en: { title: "The last guest", victim: "The hotel owner", culprit: "murderer",
+              intro: "In the grand hotel the owner is found dead at night. Every guest has a story. Who is lying?" } },
+      { id: "trein", icon: "🚂", rooms: [
+          R("in de restauratiewagen", "Restauratie", "in the dining car", "Dining car"),
+          R("in de slaapwagen", "Slaapwagen", "in the sleeping car", "Sleeper"),
+          R("in de bagagewagen", "Bagage", "in the luggage van", "Luggage"),
+          R("in de locomotief", "Locomotief", "in the engine", "Engine"),
+          R("in de salonwagen", "Salon", "in the lounge car", "Lounge"),
+          R("in de eerste klas", "Eerste klas", "in first class", "First class"),
+          R("op het balkon", "Balkon", "on the rear platform", "Platform"),
+          R("in de postwagen", "Postwagen", "in the mail car", "Mail car")],
+        nl: { title: "Moord in de nachttrein", victim: "Het slachtoffer", verb: "lag", culprit: "dader",
+              intro: "De nachttrein staat vast in de sneeuw. In een van de wagons ligt een lichaam. Wie van de reizigers is de dader?" },
+        en: { title: "Murder on the night train", victim: "The victim", culprit: "murderer",
+              intro: "The night train is stuck in the snow. A body lies in one of the carriages. Which traveller did it?" } },
+    ],
   };
 
-  // Per niveau: roostergrootte, aantal kamers, verhaal, soorten aanwijzingen en moeilijkheid.
+  // Per niveau: roostergrootte, aantal kamers, verhaalgroep, soorten aanwijzingen en moeilijkheid.
   const CFG = [
-    { n: 4, rooms: 3, story: "cake",    types: ["room", "on", "next", "edge"],                each: true },
-    { n: 4, rooms: 4, story: "cake",    types: ["room", "on", "next", "edge"],                each: true },
-    { n: 5, rooms: 5, story: "diamond", types: ["room", "notRoom", "on", "next", "edge"] },
-    { n: 6, rooms: 6, story: "murder",  types: ["room", "notRoom", "on", "next", "edge", "alone"], minimize: true },
-    { n: 7, rooms: 7, story: "murder",  types: ["room", "notRoom", "on", "next", "edge", "alone"], minimize: true, weak: true },
+    { n: 4, rooms: 3, tier: "kids",  types: ["room", "on", "next", "edge"],                each: true },
+    { n: 4, rooms: 4, tier: "kids",  types: ["room", "on", "next", "edge"],                each: true },
+    { n: 5, rooms: 5, tier: "mid",   types: ["room", "notRoom", "on", "next", "edge"] },
+    { n: 6, rooms: 6, tier: "adult", types: ["room", "notRoom", "on", "next", "edge", "alone"], minimize: true },
+    { n: 7, rooms: 7, tier: "adult", types: ["room", "notRoom", "on", "next", "edge", "alone"], minimize: true, weak: true },
   ];
 
   const L = () => TXT[P.lang] || TXT.nl;
-  const S = (pz) => STORY[pz.cfg.story][P.lang] || STORY[pz.cfg.story].nl;
+  const S = (pz) => pz.story[P.lang] || pz.story.nl;
+  const ROOM = (pz, rm) => pz.story.rooms[pz.roomIdx[rm]];
   const isBlocked = (o) => !!o && !OBJ[o].free;
 
   /* ---------------- Generator ---------------- */
@@ -189,7 +319,7 @@
     for (let p = 0; p < n; p++) {
       const i = pz.sol.cells[p], r = (i / n) | 0, c = i % n;
       if (want("room")) pool.push({ t: "room", p, a: pz.rooms[i] });
-      if (want("notRoom")) for (let rm = 0; rm < pz.roomNames.length; rm++) if (rm !== pz.rooms[i]) pool.push({ t: "notRoom", p, a: rm });
+      if (want("notRoom")) for (let rm = 0; rm < pz.roomIdx.length; rm++) if (rm !== pz.rooms[i]) pool.push({ t: "notRoom", p, a: rm });
       if (want("on") && pz.obj[i]) pool.push({ t: "on", p, a: pz.obj[i] });
       if (want("next")) [...new Set(neighbours(i, n).map((j) => pz.obj[j]).filter(Boolean))].forEach((o) => pool.push({ t: "next", p, a: o }));
       if (want("edge")) {
@@ -261,14 +391,20 @@
 
   function generate(cfg, rand) {
     const n = cfg.n;
+    // Verhaal kiezen (vast per puzzelnummer) met de meubels die bij die plek passen.
+    const tier = STORIES[cfg.tier];
+    const story = tier[Math.floor(rand() * tier.length)];
+    const allowed = story.objects || Object.keys(OBJ);
+    const blocked = BLOCKED.filter((o) => allowed.includes(o)), free = FREE.filter((o) => allowed.includes(o));
     for (let attempt = 0; attempt < 60; attempt++) {
       const rooms = makeRooms(n, cfg.rooms, rand);
       if (!rooms) continue;
+      const roomIdx = P.shuffle([...story.rooms.keys()], rand).slice(0, cfg.rooms);
       const obj = Array(n * n).fill(null);
       for (let i = 0; i < n * n; i++) {
         const x = rand();
-        if (x < 0.16) obj[i] = BLOCKED[Math.floor(rand() * BLOCKED.length)];
-        else if (x < 0.34) obj[i] = FREE[Math.floor(rand() * FREE.length)];
+        if (x < 0.16) obj[i] = blocked[Math.floor(rand() * blocked.length)];
+        else if (x < 0.34) obj[i] = free[Math.floor(rand() * free.length)];
       }
       // Oplossing: één persoon per rij en kolom, niet op een geblokkeerd vakje,
       // en precies één verdachte samen met het slachtoffer (laatste persoon) in een kamer.
@@ -283,8 +419,7 @@
         sol = { cells, culprit: withVictim[0] };
       }
       if (!sol) continue;
-      const roomNames = P.shuffle(ROOMS.slice(), rand).slice(0, cfg.rooms);
-      const pz = { n, rooms, obj, roomNames, sol, cfg };
+      const pz = { n, rooms, obj, roomIdx, story, sol, cfg };
       const clues = makeClues(pz, cfg, rand);
       if (!clues) continue;
       // "Niet in de keuken" is overbodig als al bekend is in welke kamer iemand was.
@@ -302,7 +437,7 @@
   /* ---------------- Tekst ---------------- */
 
   const personName = (pz, p) => (p === pz.n - 1 ? S(pz).victim : L().names[p]);
-  const roomName = (pz, rm) => L().rooms[pz.roomNames[rm]];
+  const roomIn = (pz, rm) => (P.lang === "en" ? ROOM(pz, rm).en : ROOM(pz, rm).nl);
   const cap = (s) => s.charAt(0).toUpperCase() + s.slice(1);
 
   function clueText(pz, cl) {
@@ -311,8 +446,8 @@
     const edgeEn = { top: "in the top row", bottom: "in the bottom row", left: "in the left column", right: "in the right column" };
     if (P.lang === "en") {
       switch (cl.t) {
-        case "room": return `${nm} was in the ${roomName(pz, cl.a)}.`;
-        case "notRoom": return `${nm} was not in the ${roomName(pz, cl.a)}.`;
+        case "room": return `${nm} was ${roomIn(pz, cl.a)}.`;
+        case "notRoom": return `${nm} was not ${roomIn(pz, cl.a)}.`;
         case "on": return victim ? `${nm} was on the ${o(cl.a)}.` : cl.a === "bed" ? `${nm} was lying in bed.` : `${nm} was sitting on a chair.`;
         case "next": return `${nm} was next to a ${o(cl.a)}.`;
         case "edge": return `${nm} was ${edgeEn[cl.a]}.`;
@@ -321,10 +456,10 @@
         case "col": return `${nm} was in column ${cl.a + 1} (counting from the left).`;
       }
     }
-    const verb = victim ? S(pz).verb : "was";
+    const verb = victim ? S(pz).verb || "was" : "was";
     switch (cl.t) {
-      case "room": return `${nm} ${verb} in de ${roomName(pz, cl.a)}.`;
-      case "notRoom": return `${nm} ${verb} niet in de ${roomName(pz, cl.a)}.`;
+      case "room": return `${nm} ${verb} ${roomIn(pz, cl.a)}.`;
+      case "notRoom": return `${nm} ${verb} niet ${roomIn(pz, cl.a)}.`;
       case "on": return victim ? `${nm} ${verb} op ${cl.a === "bed" ? "het bed" : "een stoel"}.` : cl.a === "bed" ? `${nm} lag in bed.` : `${nm} zat op een stoel.`;
       case "next": return `${nm} ${victim ? verb : "stond"} naast een ${o(cl.a)}.`;
       case "edge": return `${nm} ${verb} ${edgeNl[cl.a]}.`;
@@ -338,7 +473,7 @@
   /* ---------------- Bord (scherm én print) ---------------- */
 
   function token(pz, p) {
-    if (p === pz.n - 1) return el("span", "sp-token victim", STORY[pz.cfg.story].icon);
+    if (p === pz.n - 1) return el("span", "sp-token victim", pz.story.icon);
     const tk = el("span", "sp-token", L().names[p][0]);
     tk.style.setProperty("--h", (p * 360) / (pz.n - 1) + 15);
     return tk;
@@ -353,10 +488,10 @@
     for (let i = 0; i < n * n; i++) {
       const r = (i / n) | 0, c = i % n, rm = pz.rooms[i];
       const d = el("div", "sp-cell");
-      d.style.setProperty("--hue", HUES[pz.roomNames.length > 0 ? ROOMS.indexOf(pz.roomNames[rm]) : 0]);
+      d.style.setProperty("--hue", HUES[pz.roomIdx[rm] % HUES.length]);
       if (c < n - 1 && pz.rooms[i + 1] !== rm) d.classList.add("br");
       if (r < n - 1 && pz.rooms[i + n] !== rm) d.classList.add("bb");
-      if (!labelled.has(rm)) { labelled.add(rm); d.append(el("span", "sp-room", cap(roomName(pz, rm)))); }
+      if (!labelled.has(rm)) { labelled.add(rm); d.append(el("span", "sp-room", P.lang === "en" ? ROOM(pz, rm).enL : ROOM(pz, rm).nlL)); }
       if (pz.obj[i]) d.append(el("span", "sp-obj" + (isBlocked(pz.obj[i]) ? " blocked" : ""), OBJ[pz.obj[i]].emoji));
       d.append(el("span", "sp-slot"));
       g.append(d);
@@ -386,7 +521,12 @@
   }
 
   function rules(pz) {
-    return [t("spRule1"), t("spRule2"), S(pz).rule];
+    const s = S(pz), v = s.victim.charAt(0).toLowerCase() + s.victim.slice(1);
+    const rule = P.lang === "en"
+      ? `The ${s.culprit} is the only person who was in a room with ${v}.`
+      : `De ${s.culprit} is de enige die samen met ${v} in een kamer was.`;
+    const hasBed = !pz.story.objects || pz.story.objects.includes("bed");
+    return [t("spRule1"), t(hasBed ? "spRule2" : "spRule2NoBed"), rule];
   }
 
   /* ---------------- Interactief ---------------- */
@@ -401,7 +541,7 @@
     const wrap = el("div", "sp");
     const board = el("div", "sp-board");
     const story = el("div", "sp-story");
-    story.append(el("h2", null, STORY[pz.cfg.story].icon + " " + S(pz).title), el("p", null, S(pz).intro));
+    story.append(el("h2", null, pz.story.icon + " " + S(pz).title), el("p", null, S(pz).intro));
     const { g, cells } = buildBoard(pz);
     const tools = el("div", "tools-slot");
     board.append(story, g, tools);
@@ -555,7 +695,7 @@
   function renderPrint(root, pz, opts) {
     root.innerHTML = "";
     const page = el("div", "print-page");
-    page.append(P.printHeader(STORY[pz.cfg.story].icon + " " + S(pz).title, opts.subtitle, true));
+    page.append(P.printHeader(pz.story.icon + " " + S(pz).title, opts.subtitle, true));
     page.append(el("p", "prule", S(pz).intro));
     const wrap = el("div", "sp-print");
     wrap.append(buildBoard(pz, "print").g);
