@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="nl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Puzzelmaker</title>
+  <meta name="theme-color" content="#ffffff">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Puzzelmaker">
+  <link rel="manifest" href="manifest.json">
+  <link rel="icon" type="image/png" href="icons/icon-192.png">
+  <link rel="apple-touch-icon" href="icons/icon-180.png">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <header class="topbar no-print">
+    <div class="brand" id="brand">Puzzel<span>maker</span></div>
+    <nav class="types" id="types" aria-label="Puzzel"></nav>
+    <div class="lang" id="lang" aria-label="Taal / Language">
+      <button data-lang="nl">NL</button><button data-lang="en">EN</button>
+    </div>
+  </header>
+
+  <main class="app no-print">
+    <section class="controls">
+      <div class="levels" id="levels" role="radiogroup"></div>
+      <div class="actions">
+        <label class="toggle" id="helpWrap"><input type="checkbox" id="help"> <span id="helpLabel"></span></label>
+        <label class="toggle" id="transWrap"><input type="checkbox" id="trans"> <span id="transLabel"></span></label>
+        <button id="new" class="btn primary"></button>
+        <span class="split">
+          <button id="print" class="btn"></button>
+          <label class="toggle"><input type="checkbox" id="printSolution"> <span id="printSolutionLabel"></span></label>
+        </span>
+      </div>
+    </section>
+
+    <div class="metabar">
+      <p class="meta" id="meta"></p>
+      <div class="clock"><span id="record" class="record"></span><span id="timer" class="timer">⏱ 0:00</span></div>
+    </div>
+    <div class="result" id="result" hidden></div>
+    <section id="puzzle"></section>
+    <div class="toolbar" id="toolbar"></div>
+  </main>
+
+  <div id="toast" class="toast no-print" role="status" hidden></div>
+  <div id="print-area" class="print-only"></div>
+
+  <script src="js/core.js"></script>
+  <script src="js/data/woorden-nl.js"></script>
+  <script src="js/data/words-en.js"></script>
+  <script src="js/puzzles/kruiswoord/generator.js"></script>
+  <script src="js/puzzles/kruiswoord/view.js"></script>
+  <script src="js/puzzles/kruiswoord/kruiswoord.js"></script>
+  <script src="js/puzzles/woordzoeker/woordzoeker.js"></script>
+  <script src="js/puzzles/sudoku/sudoku.js"></script>
+  <script src="js/puzzles/rekenen/rekenen.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>

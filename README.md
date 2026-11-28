@@ -1,2 +1,55 @@
 # Puzzelmaker
-Maak en doe je puzzel 
+
+Puzzels om meteen in te vullen of af te drukken, van beginnende lezer tot volwassene, in het Nederlands en Engels.
+Puur HTML/CSS/JavaScript: geen installatie, geen build-stap, werkt offline.
+
+**Puzzelsoorten:** kruiswoord · woordzoeker · sudoku · rekenpuzzel
+**Extra:** timer, score met sterren, persoonlijk record per soort en niveau, NL/EN-wissel, printen (A4) met optionele oplossingspagina.
+
+## Starten
+
+Dubbelklik op `index.html`, of start een lokale server:
+
+```bash
+python3 -m http.server 8737 --directory puzzelmaker
+```
+
+en open http://localhost:8737.
+
+## Niveaus
+
+| Niveau    | Leeftijd | Kruiswoord               | Woordzoeker              | Sudoku          | Rekenpuzzel                       |
+|-----------|----------|--------------------------|--------------------------|-----------------|-----------------------------------|
+| Starter   | 5–7      | 6 woorden, emoji-hints   | 6×6, → ↓                 | 4×4 met fruit   | 2×2, alleen plus, tot 10          |
+| Beginner  | 7–9      | 8 woorden, voorlezen 🔊  | 8×8, + diagonaal         | 6×6             | 3×3, plus en min                  |
+| Gevorderd | 9–12     | 11 woorden               | 10×10, + achterstevoren  | 9×9 makkelijk   | 3×3, + − ×                        |
+| Tiener    | 12–16    | 14 woorden               | 12×12, alle richtingen   | 9×9 gemiddeld   | 3×3, + − ×, meer lege vakjes      |
+| Volwassen | 16+      | 18 woorden, puzzelstijl  | 14×14, alle richtingen   | 9×9 moeilijk    | 3×3, cijfers 1–9 elk één keer     |
+
+Sudoku's en rekenpuzzels hebben altijd precies één oplossing (gecontroleerd met een oplosser).
+
+## Score
+
+Basis = 100 × niveau. Sneller dan de richttijd geeft tot 1,5× punten; elke hint kost 10%.
+"Oplossing tonen" = geen punten. Sterren: ★★★ zonder hints en binnen de richttijd.
+Records worden per browser bewaard (localStorage). Richttijden staan per type in `targets`.
+
+## Structuur
+
+```
+index.html
+css/style.css                     design + printopmaak (A4)
+js/core.js                        namespace, niveaus, teksten NL/EN, random, woordenbank, helpers
+js/data/woorden-nl.js             ~1000 Nederlandse woorden: woord|omschrijving per regel
+js/data/words-en.js               ~1000 Engelse woorden
+js/puzzles/kruiswoord/            generator.js, view.js, kruiswoord.js
+js/puzzles/woordzoeker/           woordzoeker.js
+js/puzzles/sudoku/                sudoku.js
+js/puzzles/rekenen/               rekenen.js
+js/app.js                         app-schil: tabs, taal, niveau, timer, score, printen, URL
+```
+
+- **Zelfde puzzel terug:** de URL bevat taal/soort/niveau/nummer (bv. `#nl/sudoku/3/4821`). Dezelfde link geeft altijd exact dezelfde puzzel.
+- **Woorden toevoegen:** zet een regel `woord|omschrijving` bij in het juiste niveau. Accenten worden automatisch verwijderd; IJ telt als twee vakjes.
+- **Nieuwe taal:** voeg teksten toe aan `P.STRINGS` in `core.js`, een woordenbestand in `js/data/`, en een knop in `index.html`.
+- **Nieuw puzzeltype:** maak een map in `js/puzzles/` die `Puzzel.register({ id, label, targets, create, mount, renderPrint })` aanroept en laad hem in `index.html`. `mount` geeft `{ tools, actions }` terug en roept `onStart`, `onHint`, `onRevealAll` en `onSolved` aan; timer, score en werkbalk komen dan vanzelf mee.
