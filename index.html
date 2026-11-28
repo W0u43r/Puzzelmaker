@@ -11,6 +11,15 @@
   <link rel="icon" type="image/png" href="icons/icon-192.png">
   <link rel="apple-touch-icon" href="icons/icon-180.png">
   <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/themes.css">
+  <script>
+    // Thema: ?theme=… in de URL (voor de voorbeeldpagina) of een eerder gekozen thema.
+    (function () {
+      var t = new URLSearchParams(location.search).get("theme");
+      try { if (!t) t = localStorage.getItem("puzzelmaker.theme"); } catch (e) {}
+      if (t && t !== "strak") document.documentElement.dataset.theme = t;
+    })();
+  </script>
 </head>
 <body>
   <header class="topbar no-print">
@@ -49,6 +58,12 @@
 
   <script src="js/core.js"></script>
   <script src="js/data/woorden-nl.js"></script>
+  <script src="js/data/woorden-nl-extra.js"></script>
+  <script src="js/data/woorden-nl-extra-3.js"></script>
+  <script src="js/data/woorden-nl-extra-4.js"></script>
+  <script src="js/data/woorden-nl-extra-5.js"></script>
+  <script src="js/data/woorden-nl-extra-6.js"></script>
+  <script src="js/data/woorden-nl-extra-7.js"></script>
   <script src="js/data/words-en.js"></script>
   <script src="js/puzzles/kruiswoord/generator.js"></script>
   <script src="js/puzzles/kruiswoord/view.js"></script>

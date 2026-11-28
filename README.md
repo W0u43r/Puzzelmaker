@@ -40,8 +40,9 @@ Records worden per browser bewaard (localStorage). Richttijden staan per type in
 index.html
 css/style.css                     design + printopmaak (A4)
 js/core.js                        namespace, niveaus, teksten NL/EN, random, woordenbank, helpers
-js/data/woorden-nl.js             ~1000 Nederlandse woorden: woord|omschrijving per regel
-js/data/words-en.js               ~1000 Engelse woorden
+js/data/woorden-nl.js             basislijst Nederlands: woord|omschrijving per regel
+js/data/woorden-nl-extra*.js      aanvullingen, samen ~5000 Nederlandse woorden
+js/data/words-en.js               ~1050 Engelse woorden voor Nederlandstaligen: word|clue|vertaling
 js/puzzles/kruiswoord/            generator.js, view.js, kruiswoord.js
 js/puzzles/woordzoeker/           woordzoeker.js
 js/puzzles/sudoku/                sudoku.js

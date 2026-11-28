@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="nl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Ontwerpen vergelijken</title>
+  <style>
+    :root { --ink: #16181d; --muted: #6b7079; --line: #e2e2dd; --bg: #f4f4f1; }
+    * { box-sizing: border-box; }
+    body { margin: 0; background: var(--bg); color: var(--ink); font: 15px/1.45 -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; }
+    header { padding: 28px 32px 8px; max-width: 1500px; margin: 0 auto; }
+    h1 { margin: 0 0 4px; font-size: 22px; letter-spacing: -.01em; }
+    header p { margin: 0; color: var(--muted); }
+    .switch { display: flex; flex-wrap: wrap; gap: 6px; margin: 18px 0 0; }
+    .switch button { border: 1px solid var(--line); background: #fff; padding: 7px 14px; border-radius: 999px; font: inherit; font-size: 14px; cursor: pointer; }
+    .switch button.on { background: var(--ink); color: #fff; border-color: var(--ink); }
+    main { display: grid; grid-template-columns: repeat(auto-fill, minmax(460px, 1fr)); gap: 24px; padding: 20px 32px 48px; max-width: 1500px; margin: 0 auto; }
+    .card { background: #fff; border: 1px solid var(--line); border-radius: 14px; overflow: hidden; }
+    .card .top { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; padding: 14px 18px 10px; }
+    .card h2 { margin: 0; font-size: 17px; }
+    .card h2 small { font-weight: 500; color: var(--muted); font-size: 13px; margin-left: 6px; }
+    .card a { font-size: 13px; color: var(--muted); white-space: nowrap; }
+    .card p { margin: 0 18px 12px; color: var(--muted); font-size: 14px; }
+    .frame { position: relative; overflow: hidden; border-top: 1px solid var(--line); }
+    .frame iframe { position: absolute; top: 0; left: 0; width: 1200px; height: 860px; border: 0; transform-origin: 0 0; }
+    @media (max-width: 520px) { main { grid-template-columns: 1fr; padding: 16px; } header { padding: 20px 16px 0; } }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Kies een ontwerp</h1>
+    <p>Elk voorbeeld is de echte app. Je kunt erin klikken en invullen. Wissel hieronder van puzzelsoort om alle ontwerpen tegelijk te vergelijken.</p>
+    <div class="switch" id="switch">
+      <button data-type="kruiswoord/2/2024" class="on">Kruiswoord</button>
+      <button data-type="kruiswoord/1/42">Kruiswoord (kind)</button>
+      <button data-type="woordzoeker/3/55">Woordzoeker</button>
+      <button data-type="sudoku/3/321">Sudoku</button>
+      <button data-type="rekenen/3/88">Rekenpuzzel</button>
+    </div>
+  </header>
+  <main id="cards"></main>
+
+  <script>
+    const THEMES = [
+      { id: "strak",    name: "A · Strak",    note: "huidig", text: "Wit, zwart en één blauwe accentkleur. Modern en zakelijk." },
+      { id: "krant",    name: "B · Krant",    note: "",       text: "Klassiek: crèmekleurig papier, schreefletter en dubbele lijn, zoals een puzzelrubriek in de krant." },
+      { id: "speels",   name: "C · Speels",   note: "",       text: "Warm en vrolijk: ronde letters, koraal en mint, ronde knoppen. Het fijnst voor kinderen." },
+      { id: "donker",   name: "D · Donker",   note: "",       text: "Donker scherm, rustig voor de ogen 's avonds. Printen blijft gewoon zwart op wit." },
+      { id: "zacht",    name: "E · Zacht",    note: "",       text: "Rustig en Scandinavisch: gebroken wit, saliegroen en zachte hoeken." },
+      { id: "contrast", name: "F · Contrast", note: "",       text: "Grafisch zwart-geel met dikke lijnen en grote letters. Heel duidelijk, ook voor slechtzienden." },
+    ];
+    const cards = document.getElementById("cards");
+    let current = "kruiswoord/2/2024";
+
+    const src = (id) => `index.html?theme=${id}#nl/${current}`;
+
+    THEMES.forEach((th) => {
+      const card = document.createElement("section");
+      card.className = "card";
+      card.innerHTML = `
+        <div class="top"><h2>${th.name}${th.note ? `<small>${th.note}</small>` : ""}</h2>
+        <a href="${src(th.id)}" target="_blank">Open groot ↗</a></div>
+        <p>${th.text}</p>
+        <div class="frame"><iframe title="${th.name}" loading="lazy" src="${src(th.id)}"></iframe></div>`;
+      card.dataset.theme = th.id;
+      cards.append(card);
+    });
+
+    // Schaal de iframes zodat de hele app (1200 px breed) in de kaart past.
+    function fit() {
+      document.querySelectorAll(".frame").forEach((f) => {
+        const s = f.clientWidth / 1200;
+        f.style.height = 860 * s + "px";
+        f.querySelector("iframe").style.transform = `scale(${s})`;
+      });
+    }
+    new ResizeObserver(fit).observe(cards);
+    fit();
+
+    document.getElementById("switch").addEventListener("click", (e) => {
+      const b = e.target.closest("button");
+      if (!b) return;
+      current = b.dataset.type;
+      document.querySelectorAll("#switch button").forEach((x) => x.classList.toggle("on", x === b));
+      document.querySelectorAll(".card").forEach((c) => {
+        const url = src(c.dataset.theme);
+        c.querySelector("iframe").src = url;
+        c.querySelector("a").href = url;
+      });
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,150 @@
+/*
+ * Ontwerpvarianten. Actief via <html data-theme="…">.
+ * Zonder data-theme geldt het standaardontwerp ("Strak") uit style.css.
+ * Alle lettertypes zijn systeemlettertypes: geen internet nodig.
+ */
+
+/* ── Krant: klassiek, papier en inkt, schreefletter ── */
+html[data-theme="krant"] {
+  --bg: #f6f1e7;
+  --surface: #ece4d3;
+  --paper: #fffdf7;
+  --ink: #1d1a16;
+  --muted: #6e665a;
+  --line: #d8ccb6;
+  --line-strong: #b9aa8f;
+  --accent: #9b2c1f;
+  --hl: #f4e4b3;
+  --cur: #e7bf55;
+  --good: #e7eedb;
+  --peer: #f3ecdd;
+  --font: "Iowan Old Style", Georgia, "Times New Roman", serif;
+  --radius: 3px;
+  --btn-radius: 3px;
+}
+html[data-theme="krant"] .brand { font-style: italic; letter-spacing: 0; font-size: 21px; }
+html[data-theme="krant"] .brand span { color: var(--ink); font-style: normal; font-weight: 400; }
+html[data-theme="krant"] .topbar { border-bottom: 3px double var(--ink); }
+html[data-theme="krant"] .levels { background: none; border: 1px solid var(--line-strong); border-radius: 3px; }
+html[data-theme="krant"] .level.on { box-shadow: none; background: var(--ink); color: var(--bg); }
+html[data-theme="krant"] .level.on span { color: var(--line); }
+html[data-theme="krant"] .tab { border-radius: 2px; }
+html[data-theme="krant"] .cw-clues h3, html[data-theme="krant"] .ws-side h3 { color: var(--ink); border-bottom: 1px solid var(--ink); padding-bottom: 4px; }
+
+/* ── Speels: warm, rond en vrolijk, voor kinderen ── */
+html[data-theme="speels"] {
+  --bg: #fff8ef;
+  --surface: #ffecd6;
+  --paper: #ffffff;
+  --ink: #2b2140;
+  --muted: #7d7190;
+  --line: #f2dcc2;
+  --line-strong: #e6c39b;
+  --accent: #ff6b4a;
+  --primary: #ff6b4a;
+  --hl: #d6f3e8;
+  --cur: #ffd23f;
+  --good: #dcf5e6;
+  --peer: #fff3e4;
+  --font: ui-rounded, "SF Pro Rounded", "Arial Rounded MT Bold", "Nunito", system-ui, sans-serif;
+  --radius: 18px;
+  --btn-radius: 999px;
+}
+html[data-theme="speels"] .brand { font-size: 21px; }
+html[data-theme="speels"] .brand span { color: #2bb58a; }
+html[data-theme="speels"] .topbar { border-bottom: 0; }
+html[data-theme="speels"] .levels { border-radius: 999px; padding: 5px; }
+html[data-theme="speels"] .level { border-radius: 999px; padding: 7px 18px; }
+html[data-theme="speels"] .level.on { background: var(--paper); box-shadow: 0 2px 0 var(--line-strong); }
+html[data-theme="speels"] .btn { border-width: 2px; font-weight: 600; }
+html[data-theme="speels"] .btn.primary { box-shadow: 0 3px 0 #d94f30; }
+html[data-theme="speels"] .cw-current { border: 2px dashed var(--line-strong); background: var(--paper); }
+html[data-theme="speels"] .cell, html[data-theme="speels"] .sd-cell { font-weight: 700; }
+html[data-theme="speels"] .mt-num { border-radius: 14px; border-width: 2px; }
+html[data-theme="speels"] .ws-grid { border-width: 2px; border-color: var(--line-strong); border-radius: 22px; background: var(--paper); }
+
+/* ── Donker: rustig voor 's avonds ── */
+html[data-theme="donker"] {
+  color-scheme: dark;
+  --bg: #121419;
+  --surface: #1b1e25;
+  --paper: #1f232b;
+  --ink: #e8eaee;
+  --muted: #9097a3;
+  --line: #2c313b;
+  --line-strong: #3d4450;
+  --accent: #6d9bff;
+  --primary: #e8eaee;
+  --on-primary: #121419;
+  --hl: #24324f;
+  --cur: #7a5c12;
+  --good: #16302a;
+  --wrong: #ff7070;
+  --peer: #1a2232;
+  --conflict: #3d1d22;
+  --block: #07080a;
+}
+html[data-theme="donker"] .level.on { box-shadow: 0 0 0 1px var(--line-strong); }
+html[data-theme="donker"] .level:hover:not(.on) { background: rgba(255,255,255,.05); }
+html[data-theme="donker"] .result .stars { color: #f2c94c; }
+
+/* ── Zacht: rustig, Scandinavisch, saliegroen ── */
+html[data-theme="zacht"] {
+  --bg: #f6f6f2;
+  --surface: #eaede6;
+  --paper: #ffffff;
+  --ink: #2f3a34;
+  --muted: #7b857f;
+  --line: #dde2da;
+  --line-strong: #c3cbbf;
+  --accent: #5f8f78;
+  --primary: #5f8f78;
+  --hl: #e1ece5;
+  --cur: #f3d9a4;
+  --good: #e2efe6;
+  --peer: #eff3ee;
+  --block: #3c4a43;
+  --font: "Avenir Next", Avenir, "Segoe UI", system-ui, sans-serif;
+  --radius: 14px;
+  --btn-radius: 12px;
+}
+html[data-theme="zacht"] .topbar { border-bottom: 0; background: var(--surface); }
+html[data-theme="zacht"] .brand { font-weight: 600; }
+html[data-theme="zacht"] .level.on { box-shadow: 0 1px 3px rgba(47,58,52,.12); }
+html[data-theme="zacht"] .cell { outline-color: #9aa59f; }
+html[data-theme="zacht"] .sd-grid { border-color: var(--ink); border-radius: 6px; overflow: hidden; }
+
+/* ── Contrast: grafisch, zwart-geel, groot en duidelijk ── */
+html[data-theme="contrast"] {
+  --bg: #ffffff;
+  --surface: #f2f2f2;
+  --paper: #ffffff;
+  --ink: #000000;
+  --muted: #4a4a4a;
+  --line: #000000;
+  --line-strong: #000000;
+  --accent: #000000;
+  --hl: #fff3a6;
+  --cur: #ffdd00;
+  --good: #e9f7d4;
+  --peer: #fffbe0;
+  --font: "Helvetica Neue", Helvetica, Arial, sans-serif;
+  --radius: 0px;
+  --btn-radius: 0px;
+}
+html[data-theme="contrast"] .brand { font-weight: 900; text-transform: uppercase; letter-spacing: .02em; }
+html[data-theme="contrast"] .brand span { color: var(--ink); background: var(--cur); padding: 0 4px; }
+html[data-theme="contrast"] .topbar { border-bottom: 3px solid #000; }
+html[data-theme="contrast"] .tab.on { background: #000; }
+html[data-theme="contrast"] .levels { background: none; border: 2px solid #000; border-radius: 0; padding: 0; gap: 0; }
+html[data-theme="contrast"] .level { border-radius: 0; }
+html[data-theme="contrast"] .level.on { background: var(--cur); box-shadow: none; }
+html[data-theme="contrast"] .level span { color: #000; }
+html[data-theme="contrast"] .btn { border: 2px solid #000; font-weight: 700; text-transform: uppercase; letter-spacing: .03em; font-size: 13px; }
+html[data-theme="contrast"] .btn.ghost { border-color: transparent; }
+html[data-theme="contrast"] .cw-current { border: 2px solid #000; background: var(--paper); }
+html[data-theme="contrast"] .cell { outline-width: 1.5px; }
+html[data-theme="contrast"] .cell .l, html[data-theme="contrast"] .ws-cell { font-weight: 800; }
+html[data-theme="contrast"] .cw-clues h3, html[data-theme="contrast"] .ws-side h3 { color: #000; font-weight: 900; }
+html[data-theme="contrast"] .mt-num { border-radius: 0; border-width: 2px; }
+html[data-theme="contrast"] .ws-grid { border: 2px solid #000; border-radius: 0; }
