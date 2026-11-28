@@ -20,6 +20,12 @@
      *  - Modus: "auto" (volgt de Mac/telefoon), "light" of "dark", bewaard in localStorage.
      *  - Donker gebruikt het thema "donker"; licht het gekozen ontwerp (standaard "strak").
      */
+    // Geopend als app vanaf het beginscherm (iPhone/iPad)? Dan krijgt de pagina extra ruimte bovenaan.
+    (function () {
+      var standalone = window.navigator.standalone === true ||
+        (window.matchMedia && matchMedia("(display-mode: standalone)").matches);
+      if (standalone) document.documentElement.classList.add("standalone");
+    })();
     window.PuzzelTheme = (function () {
       var root = document.documentElement;
       var urlTheme = new URLSearchParams(location.search).get("theme");

@@ -301,7 +301,7 @@ button { font: inherit; color: inherit; }
 }
 @media (max-width: 860px) {
   .cw, .ws, .sp { grid-template-columns: 1fr; gap: 28px; }
-  .cw-current { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 3; border: 1px solid var(--line); }
+  .cw-current { position: sticky; top: var(--top-safe); z-index: 3; border: 1px solid var(--line); }
 }
 /* Tabbladen op een eigen regel zodra ze niet meer naast het logo passen (geen afgesneden tab) */
 @media (max-width: 1040px) {
@@ -310,7 +310,7 @@ button { font: inherit; color: inherit; }
   .topbar .mode { margin-left: auto; }
 }
 @media (max-width: 600px) {
-  .topbar { padding: 12px 16px; gap: 12px; flex-wrap: wrap; padding-top: max(12px, env(safe-area-inset-top)); }
+  .topbar { padding: 12px 16px; gap: 12px; flex-wrap: wrap; }
   .types { order: 3; flex-basis: 100%; flex-wrap: wrap; overflow: visible; gap: 6px; }
   .tab { padding: 6px 12px; background: var(--surface); }
   .tab.on { background: var(--primary); }
@@ -328,6 +328,20 @@ button { font: inherit; color: inherit; }
   position: fixed; left: 50%; bottom: 28px; transform: translateX(-50%);
   background: var(--primary); color: var(--on-primary); padding: 11px 18px; border-radius: 999px; font-size: 14px;
   box-shadow: 0 8px 24px rgba(0,0,0,.18); z-index: 10; max-width: calc(100% - 32px);
+}
+
+/* ---------- Beginscherm-app (iOS) ----------
+ * iOS legt in een beginscherm-app een vervagingsrand over de bovenkant van de pagina.
+ * Daarom: een effen strook in de achtergrondkleur bovenaan, en de pagina begint eronder.
+ */
+:root { --top-safe: 0px; }
+@media screen {
+  html.standalone { --top-safe: calc(env(safe-area-inset-top, 0px) + 16px); }
+  html.standalone body { padding-top: var(--top-safe); }
+  html.standalone body::before {
+    content: ""; position: fixed; left: 0; right: 0; top: 0; height: var(--top-safe);
+    background: var(--bg); z-index: 50; pointer-events: none;
+  }
 }
 
 /* ---------- Print ---------- */
