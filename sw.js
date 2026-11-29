@@ -2,10 +2,10 @@
  * Service worker: maakt de app offline bruikbaar.
  * Netwerk eerst (zodat aanpassingen meteen zichtbaar zijn), cache als terugval.
  */
-const CACHE = "puzzelmaker-v15";
+const CACHE = "puzzelmaker-v17";
 const FILES = [
   "./", "index.html", "manifest.json", "css/style.css", "css/themes.css",
-  "js/core.js", "js/app.js", "js/data/woorden-nl.js", "js/data/woorden-nl-extra.js", "js/data/woorden-nl-extra-3.js", "js/data/woorden-nl-extra-4.js", "js/data/woorden-nl-extra-5.js", "js/data/woorden-nl-extra-6.js", "js/data/woorden-nl-extra-7.js", "js/data/words-en.js", "js/data/words-en-extra.js",
+  "js/core.js", "js/stats.js", "js/app.js", "js/data/woorden-nl.js", "js/data/woorden-nl-extra.js", "js/data/woorden-nl-extra-3.js", "js/data/woorden-nl-extra-4.js", "js/data/woorden-nl-extra-5.js", "js/data/woorden-nl-extra-6.js", "js/data/woorden-nl-extra-7.js", "js/data/words-en.js", "js/data/words-en-extra.js",
   "js/puzzles/kruiswoord/generator.js", "js/puzzles/kruiswoord/view.js", "js/puzzles/kruiswoord/kruiswoord.js",
   "js/puzzles/woordzoeker/woordzoeker.js", "js/puzzles/sudoku/sudoku.js", "js/puzzles/rekenen/rekenen.js", "js/puzzles/speurpuzzel/speurpuzzel.js",
   "js/puzzles/geheimschrift/geheimschrift.js", "js/puzzles/woordladder/woordladder.js", "js/puzzles/nonogram/nonogram.js",

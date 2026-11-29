@@ -16,6 +16,7 @@
     if (m[1]) P.setLang(m[1]);
     Object.assign(state, { type: m[2], level: Math.min(5, Math.max(1, +m[3])), seed: +m[4] });
   }
+  else if (P.stats.player().level) state.level = P.stats.player().level;   // zonder link: niveau van de speler
   P.setLang(P.lang);
 
   const type = () => P.types[state.type];
@@ -43,7 +44,7 @@
   });
 
   /* ---------- Score ---------- */
-  const recordKey = () => `puzzelmaker.best.${state.type}.${state.level}`;
+  const recordKey = () => `puzzelmaker.best.${state.type}.${state.level}${P.stats.suffix()}`;   // per speler
   function loadRecord() { try { return JSON.parse(localStorage.getItem(recordKey())); } catch (_) { return null; } }
   function saveRecord(r) { try { localStorage.setItem(recordKey(), JSON.stringify(r)); } catch (_) {} }
 
@@ -63,10 +64,16 @@
     const sec = elapsed();
     const box = $("result");
     box.innerHTML = "";
+    const target = (type().targets || [])[state.level - 1] || 300;
+    const log = (extra) => P.stats.record(Object.assign({
+      type: state.type, level: state.level, sec, hints: state.hints, revealed: state.revealedAll, target,
+    }, extra));
     if (state.revealedAll) {
+      log({ points: 0, stars: 0 });
       box.append(P.el("span", null, t("revealedNoScore")));
     } else {
       const { points, stars } = computeScore(sec);
+      const { streak, newBadges } = log({ points, stars });
       const prev = loadRecord();
       const isRecord = !prev || points > prev.points;
       if (isRecord) saveRecord({ points, time: Math.round(sec) });
@@ -76,7 +83,14 @@
         P.el("span", null, `${P.fmtTime(sec)} · ${points} ${t("points")}`),
       );
       if (isRecord && prev) box.append(P.el("span", "badge", t("newRecord")));
-      toast(t("solved") + " 🎉");
+      if (streak.cur >= 2) box.append(P.el("span", "streak", t("statsStreakNow", { n: streak.cur })));
+      newBadges.forEach((b) => {
+        const s = P.el("button", "badge prize", `${b.icon} ${P.L(b.name)}`);
+        s.title = P.L(b.desc);
+        s.onclick = P.stats.open;
+        box.append(s);
+      });
+      toast(newBadges.length ? t("statsNewBadge", { b: `${newBadges[0].icon} ${P.L(newBadges[0].name)}` }) : t("solved") + " 🎉");
     }
     box.hidden = false;
     renderRecord();
@@ -152,6 +166,7 @@
     if (state.trans === null) state.trans = canTranslate && !!(tp.defaultTranslate && tp.defaultTranslate(state.level));
     $("transWrap").hidden = !canTranslate;
     $("trans").checked = state.trans;
+    P.stats.setLevel(state.level);   // niveau = categorie van de huidige speler
     Object.assign(state, { hints: 0, revealedAll: false, done: false });
     $("result").hidden = true;
     timerReset();
@@ -193,8 +208,18 @@
   $("trans").onchange = (e) => { state.trans = e.target.checked; state.ctrl.setTranslate && state.ctrl.setTranslate(state.trans); };
   $("lang").addEventListener("click", (e) => {
     const l = e.target.closest("button")?.dataset.lang;
-    if (l && l !== P.lang) { P.setLang(l); state.help = null; state.trans = null; build(); }
+    if (l && l !== P.lang) { P.setLang(l); state.help = null; state.trans = null; build(); P.stats.refresh(); }
   });
+  P.stats.mountButton($("stats"));
+  // Andere speler gekozen: diens categorie en records, nieuwe puzzel.
+  P.stats.onSwitch((p) => {
+    if (p.level) state.level = p.level;
+    Object.assign(state, { help: null, trans: null, seed: newSeed() });
+    build();
+    toast(t("statsPlayerNow", { icon: p.icon, name: p.name || t("statsMe") }));
+  });
+  // Na middernacht of terug in de app: vlammetje en reeks bijwerken.
+  document.addEventListener("visibilitychange", () => { if (!document.hidden) P.stats.refresh(); });
   /* ---------- Licht / donker ---------- */
   function renderMode() {
     const box = $("mode"), T = window.PuzzelTheme;
