@@ -894,8 +894,10 @@
       actions: [
         { id: "check", label: t("check"), run() {
           let bad = 0;
+          const before = wrong.size;
           place.forEach((c, p) => { if (c >= 0 && c !== pz.sol.cells[p]) { wrong.add(p); bad++; } });
           render();
+          if (wrong.size > before) opts.onHint && opts.onHint(wrong.size - before); // elke nieuw aangewezen fout kost punten, net als een hint
           return bad ? t("nWrong", { n: bad }) : place.includes(-1) ? t("soFarGood") : t("allGood");
         } },
         { id: "hint", label: t("hint"), run() {

@@ -218,11 +218,13 @@
       actions: [
         { id: "check", label: t("check"), run() {
           let bad = 0, empty = 0;
+          const before = wrongRows.size;
           for (let r = 1; r < rows - 1; r++) {
             if (word(r).length < L) { empty++; continue; }
             if (!rowValid(r)) { wrongRows.add(r); bad++; }
           }
           render();
+          if (wrongRows.size > before) opts.onHint && opts.onHint(wrongRows.size - before); // elke nieuw aangewezen fout kost punten, net als een hint
           return bad ? t("nWrong", { n: bad }) : empty ? t("soFarGood") : t("allGood");
         } },
         { id: "hint", label: t("hint"), run() {

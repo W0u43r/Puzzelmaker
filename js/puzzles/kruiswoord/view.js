@@ -299,11 +299,13 @@
       actions: [
         { id: "check", label: t("check"), run() {
           let bad = 0, empty = 0;
+          const before = wrong.size;
           allCells().forEach(([r, c]) => {
             if (!entries[r][c]) empty++;
             else if (entries[r][c] !== sol[r][c]) { wrong.add(k(r, c)); bad++; }
           });
           render();
+          if (wrong.size > before) opts.onHint && opts.onHint(wrong.size - before); // elke nieuw aangewezen fout kost punten, net als een hint
           return bad ? t("nWrong", { n: bad }) : empty ? t("soFarGood") : t("allGood");
         } },
         { id: "letter", label: t("revealLetter"), run() {

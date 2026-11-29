@@ -351,12 +351,14 @@
       actions: [
         { id: "check", label: t("check"), run() {
           let bad = 0;
+          const before = wrong.size;
           for (let r = 0; r < n; r++) for (let c = 0; c < n; c++) {
             const v = state[r][c], s = pz.grid[r][c];
             if ((v === 1 && !s) || (v === 2 && s)) { wrong.add(r * n + c); bad++; }
           }
           render();
           const open = state.some((row, r) => row.some((v, c) => pz.grid[r][c] && v !== 1));
+          if (wrong.size > before) opts.onHint && opts.onHint(wrong.size - before); // elke nieuw aangewezen fout kost punten, net als een hint
           return bad ? t("nWrong", { n: bad }) : open ? t("soFarGood") : t("allGood");
         } },
         { id: "hint", label: t("hint"), run() {

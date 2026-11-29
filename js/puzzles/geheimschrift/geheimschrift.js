@@ -383,8 +383,10 @@ Beggars cannot be choosers.|Wie iets krijgt, mag niet kieskeurig zijn.`,
       actions: [
         { id: "check", label: t("check"), run() {
           let bad = 0;
+          const before = wrong.size;
           Object.keys(guess).map(Number).forEach((k) => { if (guess[k] !== solution[k]) { wrong.add(k); bad++; } });
           render();
+          if (wrong.size > before) opts.onHint && opts.onHint(wrong.size - before); // elke nieuw aangewezen fout kost punten, net als een hint
           return bad ? t("nWrong", { n: bad }) : allCells().some((k) => !guess[k]) ? t("soFarGood") : t("allGood");
         } },
         { id: "hint", label: t("hint"), run() {

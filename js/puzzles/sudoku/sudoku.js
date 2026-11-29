@@ -274,8 +274,10 @@
       actions: [
         { id: "check", label: t("check"), run() {
           let bad = 0;
+          const before = wrong.size;
           entries.forEach((v, i) => { if (v && v !== puzzle.solution[i]) { wrong.add(i); bad++; } });
           render();
+          if (wrong.size > before) opts.onHint && opts.onHint(wrong.size - before); // elke nieuw aangewezen fout kost punten, net als een hint
           return bad ? t("nWrong", { n: bad }) : entries.includes(0) ? t("soFarGood") : t("allGood");
         } },
         { id: "hint", label: t("hint"), run() {

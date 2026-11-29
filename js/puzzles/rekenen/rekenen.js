@@ -223,11 +223,16 @@
       tools,
       actions: [
         { id: "check", label: t("check"), run() {
-          let bad = 0, empty = 0;
+          let bad = 0, empty = 0, fresh = 0;
           p.blanks.forEach((i) => {
             if (val(i) === null) empty++;
-            else if (val(i) !== sol(i)) { inputs[i].parentNode.classList.add("wrong"); bad++; }
+            else if (val(i) !== sol(i)) {
+              const box = inputs[i].parentNode;
+              if (!box.classList.contains("wrong")) fresh++;
+              box.classList.add("wrong"); bad++;
+            }
           });
+          if (fresh) opts.onHint && opts.onHint(fresh); // elke nieuw aangewezen fout kost punten, net als een hint
           return bad ? t("nWrong", { n: bad }) : empty ? t("soFarGood") : t("allGood");
         } },
         { id: "hint", label: t("hint"), run() {

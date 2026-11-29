@@ -215,6 +215,8 @@
   });
 
   $("print").onclick = () => {
+    // Wie de oplossing print terwijl de puzzel nog openstaat, kan hem overnemen: dan geen score.
+    if ($("printSolution").checked && !state.done) state.revealedAll = true;
     type().renderPrint($("print-area"), state.puzzle, {
       help: state.help, translate: state.trans, solution: $("printSolution").checked, subtitle: subtitle(),
     });
