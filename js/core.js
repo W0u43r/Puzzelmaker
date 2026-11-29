@@ -176,9 +176,13 @@ window.Puzzel = window.Puzzel || {};
   const KBD_ICON = '<svg viewBox="0 0 24 16" width="22" height="15" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="1" y="1" width="22" height="14" rx="2.5"/><path d="M5 5h1M9 5h1M13 5h1M17 5h2M5 8.5h1M9 8.5h1M13 8.5h1M17 8.5h2M7 12h10" stroke-linecap="round"/></svg>';
   P.KBD_ICON = KBD_ICON;
   P.isTouch = !!(window.matchMedia && matchMedia("(pointer: coarse)").matches);
+  // Telefoon (smal scherm): daar is het gewone toetsenbord prima, dus standaard dat. Tablet: standaard het kleine.
+  P.isPhone = P.isTouch && Math.min(screen.width, screen.height) < 600;
   P.appKeys = function () {
     if (!P.isTouch) return false;
-    try { return localStorage.getItem("puzzelmaker.kbd") !== "system"; } catch (e) { return true; }
+    let pref = null;
+    try { pref = localStorage.getItem("puzzelmaker.kbd"); } catch (e) {}
+    return pref ? pref === "app" : !P.isPhone;
   };
   P.setAppKeys = function (on) { try { localStorage.setItem("puzzelmaker.kbd", on ? "app" : "system"); } catch (e) {} };
 
