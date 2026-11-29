@@ -48,6 +48,7 @@ window.Puzzel = window.Puzzel || {};
       spWho: "Wie is de {who}?", spNotYet: "Zet eerst iedereen op de goede plek. Gebruik Controleer als je twijfelt.",
       spWrongSuspect: "Nee, die was het niet. Wie was er alleen bij?", spVerdict: "{name} is de {who}!",
       language: "Taal", modeLight: "Licht", modeDark: "Donker", modeAuto: "Automatisch (volgt je apparaat)",
+      kbdSystem: "Gewoon toetsenbord", kbdApp: "Klein toetsenbord", kbdDir: "Wissel tussen horizontaal en verticaal", kbdNext: "Volgende vakje",
     },
     en: {
       brand1: "Puzzle", brand2: "maker",
@@ -80,6 +81,7 @@ window.Puzzel = window.Puzzel || {};
       spWho: "Who is the {who}?", spNotYet: "First put everyone in the right place. Use Check if you're unsure.",
       spWrongSuspect: "No, it wasn't them. Who was in there alone with it?", spVerdict: "{name} is the {who}!",
       language: "Language", modeLight: "Light", modeDark: "Dark", modeAuto: "Automatic (follows your device)",
+      kbdSystem: "Normal keyboard", kbdApp: "Small keyboard", kbdDir: "Switch between across and down", kbdNext: "Next box",
     },
   };
 
@@ -164,6 +166,54 @@ window.Puzzel = window.Puzzel || {};
   P.fmtTime = (sec) => {
     sec = Math.max(0, Math.floor(sec));
     return Math.floor(sec / 60) + ":" + String(sec % 60).padStart(2, "0");
+  };
+
+  /*
+   * Klein schermtoetsenbord voor tablets en telefoons (iPad-toetsenbord is erg groot).
+   * Op aanraakschermen staat het standaard aan; de knop ⌨︎ schakelt naar het gewone toetsenbord.
+   * Met een los (bluetooth)toetsenbord blijft gewoon typen werken.
+   */
+  const KBD_ICON = '<svg viewBox="0 0 24 16" width="22" height="15" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="1" y="1" width="22" height="14" rx="2.5"/><path d="M5 5h1M9 5h1M13 5h1M17 5h2M5 8.5h1M9 8.5h1M13 8.5h1M17 8.5h2M7 12h10" stroke-linecap="round"/></svg>';
+  P.KBD_ICON = KBD_ICON;
+  P.isTouch = !!(window.matchMedia && matchMedia("(pointer: coarse)").matches);
+  P.appKeys = function () {
+    if (!P.isTouch) return false;
+    try { return localStorage.getItem("puzzelmaker.kbd") !== "system"; } catch (e) { return true; }
+  };
+  P.setAppKeys = function (on) { try { localStorage.setItem("puzzelmaker.kbd", on ? "app" : "system"); } catch (e) {} };
+
+  /**
+   * rows: array van rijen; elke sleutel is een string (letter/cijfer) of {id, label, title, wide}.
+   * onKey(id) wordt aangeroepen bij een tik. Knoppen pakken de focus niet af.
+   */
+  P.keypad = function (rows, onKey, cls) {
+    const pad = P.el("div", "kp no-print" + (cls ? " " + cls : ""));
+    rows.forEach((row) => {
+      const r = P.el("div", "kp-row");
+      row.forEach((k) => {
+        const key = typeof k === "string" ? { id: k, label: k } : k;
+        const b = P.el("button", "kp-key" + (key.wide ? " wide" : "") + (key.cls ? " " + key.cls : ""), key.html ? null : key.label);
+        if (key.html) b.innerHTML = key.html;
+        b.type = "button";
+        if (key.title) { b.title = key.title; b.setAttribute("aria-label", key.title); }
+        b.addEventListener("pointerdown", (e) => e.preventDefault()); // focus blijft op de puzzel
+        b.addEventListener("mousedown", (e) => e.preventDefault());
+        b.addEventListener("click", () => onKey(key.id));
+        r.append(b);
+      });
+      pad.append(r);
+    });
+    return pad;
+  };
+
+  /** Knopje om terug te gaan naar het kleine toetsenbord (alleen op aanraakschermen). */
+  P.keypadToggle = function (onSwitch) {
+    const b = P.el("button", "btn ghost kp-back no-print");
+    b.innerHTML = KBD_ICON;
+    b.append(" " + P.t("kbdApp"));
+    b.type = "button";
+    b.addEventListener("click", () => { P.setAppKeys(true); onSwitch(); });
+    return b;
   };
 
   P.speak = function (text) {

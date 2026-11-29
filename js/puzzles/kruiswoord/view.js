@@ -77,7 +77,8 @@
     grid.append(input);
 
     const tools = el("div", "tools-slot");
-    board.append(bar, grid, tools);
+    const kbd = el("div", "kp-slot");
+    board.append(bar, grid, kbd, tools);
 
     const clues = el("div", "cw-clues" + (opts.emoji ? " emoji" : ""));
     const clueEls = [];
@@ -270,6 +271,25 @@
       render();
       return n;
     }
+
+    // Klein toetsenbord op tablet/telefoon (in plaats van het grote toetsenbord van het apparaat).
+    const pad = P.keypad([
+      [..."QWERTYUIOP"],
+      [..."ASDFGHJKL", { id: "sys", html: P.KBD_ICON, title: t("kbdSystem"), cls: "ghost" }],
+      [{ id: "dir", label: "⇄", title: t("kbdDir"), cls: "ghost" }, ..."ZXCVBNM", { id: "back", label: "⌫", title: "Backspace", cls: "ghost", wide: true }],
+    ], (id) => {
+      if (id === "back") backspace();
+      else if (id === "dir") { if (active) onCellClick(active.r, active.c); }
+      else if (id === "sys") { P.setAppKeys(false); applyKbd(); focus(); }
+      else typeLetter(id);
+    }, opts.lowercase ? "lower" : "");
+    const back = P.keypadToggle(() => { applyKbd(); input.blur(); });
+    function applyKbd() {
+      const on = P.appKeys();
+      input.inputMode = on ? "none" : "text";
+      kbd.replaceChildren(on ? pad : P.isTouch ? back : "");
+    }
+    applyKbd();
 
     // Startpositie: eerste woord (zonder focus, zodat het toetsenbord niet ongevraagd opent).
     setActive(words[0].row, words[0].col, words[0].dir);

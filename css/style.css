@@ -410,3 +410,27 @@ button { font: inherit; color: inherit; }
   .sp-print .sp-clues { font-size: 10pt; margin-left: 8mm; }
   .sp-answer { font-size: 13pt; font-weight: 600; margin-top: 6mm; }
 }
+
+/* ── Klein schermtoetsenbord (tablet/telefoon) ── */
+.kp-slot:empty { display: none; }
+.kp-slot { margin-top: 12px; }
+.kp { display: grid; gap: 5px; max-width: 460px; margin: 0 auto; user-select: none; -webkit-user-select: none; touch-action: manipulation; }
+.kp-row { display: flex; gap: 5px; justify-content: center; }
+.kp-key {
+  flex: 1 1 0; min-width: 0; max-width: 44px; height: 42px; padding: 0;
+  font: inherit; font-size: 18px; font-weight: 600; color: var(--ink);
+  background: var(--paper); border: 1px solid var(--line-strong); border-radius: 8px;
+  cursor: pointer; -webkit-tap-highlight-color: transparent;
+}
+.kp-key:active { background: var(--cur); }
+.kp-key.ghost { background: var(--surface); color: var(--muted); font-size: 17px; }
+.kp-key.wide { flex-grow: 1.6; max-width: 66px; }
+.kp.lower .kp-key:not(.ghost) { text-transform: lowercase; }
+.kp-num { max-width: 280px; }
+.kp-num .kp-key { max-width: 52px; height: 46px; font-size: 20px; }
+.kp-num .kp-row:last-child .kp-key { max-width: 80px; }
+.kp-back { display: block; margin: 0 auto; font-size: 13px; }
+.mt .kp-slot { margin: 16px auto 4px; width: 100%; max-width: 280px; }
+.kp-key svg, .kp-back svg { display: inline-block; vertical-align: middle; }
+.kp-back { display: inline-flex; align-items: center; gap: 6px; margin: 0 auto; }
+.kp-slot:has(.kp-back) { text-align: center; }

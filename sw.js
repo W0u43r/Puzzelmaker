@@ -2,7 +2,7 @@
  * Service worker: maakt de app offline bruikbaar.
  * Netwerk eerst (zodat aanpassingen meteen zichtbaar zijn), cache als terugval.
  */
-const CACHE = "puzzelmaker-v9";
+const CACHE = "puzzelmaker-v11";
 const FILES = [
   "./", "index.html", "manifest.json", "css/style.css", "css/themes.css",
   "js/core.js", "js/app.js", "js/data/woorden-nl.js", "js/data/woorden-nl-extra.js", "js/data/woorden-nl-extra-3.js", "js/data/woorden-nl-extra-4.js", "js/data/woorden-nl-extra-5.js", "js/data/woorden-nl-extra-6.js", "js/data/woorden-nl-extra-7.js", "js/data/words-en.js",

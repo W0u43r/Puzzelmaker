@@ -129,7 +129,7 @@
     const sol = (i) => p.nums[(i / n) | 0][i % n];
     const inputs = {};
     const maxLen = cfg.max > 9 ? 2 : 1;
-    let started = false, solved = false;
+    let started = false, solved = false, cur = null;
 
     root.innerHTML = "";
     const wrap = el("div", "mt");
@@ -139,7 +139,7 @@
       const inp = el("input", "mt-in");
       Object.assign(inp, { inputMode: "numeric", autocomplete: "off" });
       inp.setAttribute("aria-label", "?");
-      inp.addEventListener("focus", () => inp.select());
+      inp.addEventListener("focus", () => { cur = i; inp.select(); });
       inp.addEventListener("input", () => {
         const digits = inp.value.replace(/\D/g, "");
         inp.value = digits.slice(0, maxLen);
@@ -165,12 +165,43 @@
     const tools = el("div", "tools-slot");
     const rulesEl = el("div", "mt-rules");
     rules(cfg).forEach((r) => rulesEl.append(el("p", null, r)));
-    wrap.append(grid, rulesEl, tools);
+    const kbd = el("div", "kp-slot");
+    wrap.append(grid, kbd, rulesEl, tools);
     root.append(wrap);
+
+    // Klein cijfertoetsenbord op tablet/telefoon.
+    const pad = P.keypad([
+      [..."12345"],
+      [..."67890"],
+      [{ id: "sys", html: P.KBD_ICON, title: t("kbdSystem"), cls: "ghost" },
+       { id: "next", label: "→", title: t("kbdNext"), cls: "ghost" },
+       { id: "back", label: "⌫", title: "Backspace", cls: "ghost" }],
+    ], (id) => {
+      if (id === "sys") { P.setAppKeys(false); applyKbd(); if (cur !== null) { inputs[cur].blur(); inputs[cur].focus(); } return; }
+      if (cur === null || !inputs[cur]) { cur = p.blanks.find((b) => !inputs[b].value) ?? p.blanks[0]; inputs[cur].focus(); }
+      let inp = inputs[cur];
+      if (id === "next") { focusNext(cur); return; }
+      if (id === "back" && !inp.value) {
+        // Leeg vakje: terug naar het vorige vakje (net als backspace op een gewoon toetsenbord).
+        const k = p.blanks.indexOf(cur);
+        if (k <= 0) return;
+        cur = p.blanks[k - 1]; inp = inputs[cur]; inp.focus();
+      }
+      if (id === "back") inp.value = inp.value.slice(0, -1);
+      else inp.value = (inp.selectionStart === 0 && inp.selectionEnd === inp.value.length) || inp.value.length >= maxLen ? id : inp.value + id;
+      inp.dispatchEvent(new Event("input"));
+    }, "kp-num");
+    const back = P.keypadToggle(applyKbd);
+    function applyKbd() {
+      const on = P.appKeys();
+      Object.values(inputs).forEach((inp) => (inp.inputMode = on ? "none" : "numeric"));
+      kbd.replaceChildren(on ? pad : P.isTouch ? back : "");
+    }
+    applyKbd();
 
     function focusNext(i) {
       const next = p.blanks.find((b) => b > i && !inputs[b].value) ?? p.blanks.find((b) => b !== i && !inputs[b].value);
-      if (next !== undefined) inputs[next].focus();
+      if (next !== undefined) { cur = next; inputs[next].focus(); }
       return next;
     }
     const val = (i) => (inputs[i].value === "" ? null : +inputs[i].value);

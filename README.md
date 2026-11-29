@@ -4,7 +4,8 @@ Puzzels om meteen in te vullen of af te drukken, van beginnende lezer tot volwas
 Puur HTML/CSS/JavaScript: geen installatie, geen build-stap, werkt offline.
 
 **Puzzelsoorten:** kruiswoord · woordzoeker · sudoku · rekenpuzzel · speurpuzzel
-**Extra:** timer, score met sterren, persoonlijk record per soort en niveau, NL/EN-wissel, printen (A4) met optionele oplossingspagina.
+**Extra:** timer, score met sterren, persoonlijk record per soort en niveau, NL/EN-wissel, printen (A4) met optionele oplossingspagina,
+klein schermtoetsenbord op tablet en telefoon (knop ⌨ schakelt naar het gewone toetsenbord).
 
 ## Starten
 
@@ -60,5 +61,8 @@ js/app.js                         app-schil: tabs, taal, niveau, timer, score, p
 
 Plattegrond met kamers en meubels. In elke rij en kolom staat precies één persoon (of het "slachtoffer").
 Op plant, kast en tafel kan niemand staan; op stoel en bed wel. De dader is de enige die samen met het
-slachtoffer in een kamer was. Verhaal per niveau: taart (5–9), diamant (9–12), moord in het landhuis (12+).
+slachtoffer in een kamer was. 22 verhalen, per puzzel wordt er één gekozen:
+- 5–9 jaar: taart, klassenknuffel, wedstrijdbal, papegaai, cadeautje, zwembril, gouden ei, zak snoep
+- 9–12 jaar: diamant, schilderij, schatkaart, maansteen, hoge hoed, filmscript
+- 12+: landhuis, cruise, kasteel, hotel, nachttrein, skichalet, theater, eiland
 De generator kiest net zoveel aanwijzingen dat er precies één oplossing is (gecontroleerd met een oplosser).
