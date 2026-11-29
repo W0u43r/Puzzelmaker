@@ -44,7 +44,7 @@ window.Puzzel = window.Puzzel || {};
       spRule1: "In elke rij en elke kolom staat precies één persoon of voorwerp uit het verhaal.",
       spRule2: "Op een plant, kast of tafel kan niemand staan. Op een stoel of bed wel.",
       spRule2NoBed: "Op een plant, kast of tafel kan niemand staan. Op een stoel wel.",
-      spHow: "Klik op een naam en dan op een vakje om iemand neer te zetten. Klik op een leeg vakje voor een ✗.",
+      spHow: "Klik op een naam en dan op een vakje om iemand neer te zetten. Klik op een leeg vakje voor een ✗. Twijfel je? Zet ✏️ Notities aan en zet kleine rondjes waar iemand misschien stond.",
       spWho: "Wie is de {who}?", spNotYet: "Zet eerst iedereen op de goede plek. Gebruik Controleer als je twijfelt.",
       spWrongSuspect: "Nee, die was het niet. Wie was er alleen bij?", spVerdict: "{name} is de {who}!",
       language: "Taal", modeLight: "Licht", modeDark: "Donker", modeAuto: "Automatisch (volgt je apparaat)",
@@ -77,7 +77,7 @@ window.Puzzel = window.Puzzel || {};
       spRule1: "Every row and every column holds exactly one person or object from the story.",
       spRule2: "Nobody can stand on a plant, cupboard or table. A chair or bed is fine.",
       spRule2NoBed: "Nobody can stand on a plant, cupboard or table. A chair is fine.",
-      spHow: "Click a name, then a square to place them. Click an empty square to mark it with ✗.",
+      spHow: "Click a name, then a square to place them. Click an empty square to mark it with ✗. Not sure? Turn on ✏️ Notes and add small circles where someone might have been.",
       spWho: "Who is the {who}?", spNotYet: "First put everyone in the right place. Use Check if you're unsure.",
       spWrongSuspect: "No, it wasn't them. Who was in there alone with it?", spVerdict: "{name} is the {who}!",
       language: "Language", modeLight: "Light", modeDark: "Dark", modeAuto: "Automatic (follows your device)",
@@ -214,6 +214,17 @@ window.Puzzel = window.Puzzel || {};
     b.type = "button";
     b.addEventListener("click", () => { P.setAppKeys(true); onSwitch(); });
     return b;
+  };
+
+  /** Vak onder een puzzel voor uitleg-hints ("💡 In deze rij kan de 7 maar op één plek"). */
+  P.hintBox = function () {
+    const box = P.el("div", "hintbox no-print");
+    box.hidden = true;
+    return {
+      el: box,
+      show(msg) { box.textContent = "💡 " + msg; box.hidden = false; },
+      clear() { box.hidden = true; },
+    };
   };
 
   P.speak = function (text) {

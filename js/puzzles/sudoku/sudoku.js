@@ -67,6 +67,22 @@
     return { givens, solution };
   }
 
+  const SUDOKU_HINTS = {
+    nl: {
+      wrong: "Het rode vakje klopt niet. Haal het weg en kijk opnieuw.",
+      naked: (v) => `Kijk naar het gele vakje. In de rij, de kolom en het blok staan alle andere al. Hier kan alleen nog de ${v}. Druk nog eens op Hint om het in te vullen.`,
+      hidden: (kind, v) => `In ${{ row: "deze rij", col: "deze kolom", box: "dit blok" }[kind]} moet ergens een ${v}, en er is maar één vakje waar dat kan: het gele. Druk nog eens op Hint om het in te vullen.`,
+      hard: (list) => `Hier is geen makkelijke stap meer. In het gele vakje kan nog: ${list}. Probeer ze uit met notities. Druk nog eens op Hint voor het antwoord.`,
+    },
+    en: {
+      wrong: "The red square is wrong. Clear it and look again.",
+      naked: (v) => `Look at the yellow square. Its row, column and box already contain everything else. Only ${v} fits here. Press Hint again to fill it in.`,
+      hidden: (kind, v) => `${{ row: "This row", col: "This column", box: "This box" }[kind]} needs a ${v} somewhere, and only one square can take it: the yellow one. Press Hint again to fill it in.`,
+      hard: (list) => `There is no easy step left. The yellow square can still be: ${list}. Try them with notes. Press Hint again for the answer.`,
+    },
+  };
+  const SX = () => SUDOKU_HINTS[P.lang] || SUDOKU_HINTS.nl;
+
   const sym = (cfg, v) => (v ? (cfg.symbols ? cfg.symbols[v - 1] : String(v)) : "");
 
   function edgeClasses(cfg, r, c) {
@@ -84,6 +100,8 @@
     const wrong = new Set();
     const notes = Array.from({ length: n * n }, () => new Set()); // potloodnotities per vakje
     let sel = puzzle.givens.findIndex((v) => !v), started = false, solved = false, noteMode = false;
+    let pending = -1;
+    const hintCells = new Set();
 
     root.innerHTML = "";
     const wrap = el("div", "sd" + (cfg.symbols ? " emoji" : ""));
@@ -94,7 +112,7 @@
     for (let i = 0; i < n * n; i++) {
       const r = (i / n) | 0, c = i % n;
       const d = el("div", "sd-cell" + edgeClasses(cfg, r, c) + (puzzle.givens[i] ? " given" : ""));
-      d.addEventListener("pointerdown", (e) => { e.preventDefault(); sel = i; render(); grid.focus({ preventScroll: true }); });
+      d.addEventListener("pointerdown", (e) => { e.preventDefault(); sel = i; hintCells.clear(); render(); grid.focus({ preventScroll: true }); });
       cellEls.push(d);
       grid.append(d);
     }
@@ -112,12 +130,14 @@
     pad.append(erase, noteBtn);
 
     const tools = el("div", "tools-slot");
-    wrap.append(grid, pad, el("p", "sd-rule", t("sudokuRule") + " " + t("notesHelp")), tools);
+    const hint = P.hintBox();
+    wrap.append(grid, pad, hint.el, el("p", "sd-rule", t("sudokuRule") + " " + t("notesHelp")), tools);
     root.append(wrap);
 
     function setValue(v, asNote) {
       if (sel < 0 || puzzle.givens[sel] || solved) return;
       if (!started) { started = true; opts.onStart && opts.onStart(); }
+      if (!((noteMode || asNote) && v)) { pending = -1; hintCells.clear(); hint.clear(); }
       if ((noteMode || asNote) && v) {
         // Notitie aan/uit zetten (alleen in een leeg vakje).
         if (entries[sel]) return;
@@ -190,6 +210,7 @@
         d.classList.toggle("same", sel >= 0 && i !== sel && !!entries[i] && entries[i] === entries[sel]);
         d.classList.toggle("conflict", bad.has(i) && !puzzle.givens[i]);
         d.classList.toggle("wrong", wrong.has(i));
+        d.classList.toggle("hintunit", hintCells.has(i));
       });
     }
 
@@ -199,6 +220,51 @@
         wrap.classList.add("solved");
         opts.onSolved && opts.onSolved();
       }
+    }
+
+    /** Zoekt de eenvoudigste volgende stap en legt die uit (zoals een mens zou redeneren). */
+    function explain() {
+      const X = SX(), S = (v) => sym(cfg, v);
+      const bad = entries.findIndex((v, i) => v && v !== puzzle.solution[i]);
+      if (bad >= 0) return { cell: bad, wrong: true, msg: X.wrong };
+      const cand = [];
+      for (let i = 0; i < n * n; i++) {
+        if (entries[i]) { cand[i] = []; continue; }
+        const r = (i / n) | 0, c = i % n, b = boxOf(cfg, r, c), seen = new Set();
+        for (let j = 0; j < n * n; j++) {
+          const r2 = (j / n) | 0, c2 = j % n;
+          if (entries[j] && (r2 === r || c2 === c || boxOf(cfg, r2, c2) === b)) seen.add(entries[j]);
+        }
+        cand[i] = [...Array(n).keys()].map((k) => k + 1).filter((v) => !seen.has(v));
+      }
+      const units = [];
+      for (let k = 0; k < n; k++) {
+        const row = [], col = [], box = [];
+        for (let j = 0; j < n * n; j++) {
+          const r = (j / n) | 0, c = j % n;
+          if (r === k) row.push(j);
+          if (c === k) col.push(j);
+          if (boxOf(cfg, r, c) === k) box.push(j);
+        }
+        units.push(["row", row], ["col", col], ["box", box]);
+      }
+      // 1) Een vakje waar nog maar één ding past.
+      for (let i = 0; i < n * n; i++) if (!entries[i] && cand[i].length === 1) {
+        const r = (i / n) | 0, c = i % n, b = boxOf(cfg, r, c), unit = [];
+        for (let j = 0; j < n * n; j++) { const r2 = (j / n) | 0, c2 = j % n; if (r2 === r || c2 === c || boxOf(cfg, r2, c2) === b) unit.push(j); }
+        return { cell: i, fill: true, unit, msg: X.naked(S(cand[i][0])) };
+      }
+      // 2) In een rij, kolom of blok kan iets nog maar op één plek.
+      for (const [kind, cells] of units) for (let v = 1; v <= n; v++) {
+        if (cells.some((j) => entries[j] === v)) continue;
+        const spots = cells.filter((j) => !entries[j] && cand[j].includes(v));
+        if (spots.length === 1) return { cell: spots[0], fill: true, unit: cells, msg: X.hidden(kind, S(v)) };
+      }
+      // 3) Geen eenvoudige stap: wijs het vakje met de minste mogelijkheden aan.
+      let best = -1;
+      for (let i = 0; i < n * n; i++) if (!entries[i] && (best < 0 || cand[i].length < cand[best].length)) best = i;
+      if (best < 0) return null;
+      return { cell: best, fill: true, unit: [], msg: X.hard(cand[best].map(S).join(", ")) };
     }
 
     render();
@@ -213,17 +279,25 @@
           return bad ? t("nWrong", { n: bad }) : entries.includes(0) ? t("soFarGood") : t("allGood");
         } },
         { id: "hint", label: t("hint"), run() {
-          let i = sel >= 0 && entries[sel] !== puzzle.solution[sel] ? sel : -1;
-          if (i < 0) i = entries.findIndex((v, j) => v !== puzzle.solution[j]);
-          if (i < 0) return;
-          entries[i] = puzzle.solution[i];
-          wrong.delete(i);
-          notes[i].clear();
-          clearPeerNotes(i, entries[i]);
-          sel = i;
+          if (!started) { started = true; opts.onStart && opts.onStart(); }
+          // Tweede keer op Hint: het uitgelegde vakje invullen.
+          if (pending >= 0 && entries[pending] !== puzzle.solution[pending]) {
+            const i = pending;
+            entries[i] = puzzle.solution[i];
+            wrong.delete(i); notes[i].clear(); clearPeerNotes(i, entries[i]);
+            sel = i; pending = -1; hintCells.clear(); hint.clear();
+            opts.onHint && opts.onHint(1);
+            render(); checkSolved();
+            return;
+          }
+          const step = explain();
+          if (!step) return;
+          sel = step.cell; pending = step.fill ? step.cell : -1;
+          hintCells.clear(); (step.unit || []).forEach((j) => hintCells.add(j));
+          if (step.wrong) wrong.add(step.cell);
+          hint.show(step.msg);
           opts.onHint && opts.onHint(1);
           render();
-          checkSolved();
         } },
         { id: "all", label: t("solution"), confirm: t("confirmAll"), run() {
           opts.onRevealAll && opts.onRevealAll();

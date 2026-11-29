@@ -91,7 +91,7 @@
   function renderStatic() {
     $("brand").innerHTML = "";
     $("brand").append(t("brand1"), P.el("span", null, t("brand2")));
-    $("helpLabel").textContent = t("help");
+    $("helpLabel").textContent = type().helpLabel ? P.L(type().helpLabel) : t("help");
     $("transLabel").textContent = t("translate");
     $("new").textContent = t("newPuzzle");
     $("print").textContent = t("print");
@@ -146,7 +146,7 @@
   function build() {
     const tp = type();
     if (state.help === null) state.help = !!(tp.defaultHelp && tp.defaultHelp(state.level));
-    $("helpWrap").hidden = !tp.hasHelp;
+    $("helpWrap").hidden = !(typeof tp.hasHelp === "function" ? tp.hasHelp(state.level) : tp.hasHelp);
     $("help").checked = state.help;
     const canTranslate = P.lang === "en" && !!tp.hasTranslate;
     if (state.trans === null) state.trans = canTranslate && !!(tp.defaultTranslate && tp.defaultTranslate(state.level));

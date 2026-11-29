@@ -41,6 +41,27 @@
           names: ["Alice", "Ben", "Chloe", "Dan", "Emma", "Finn", "Grace"] },
   };
 
+  // Teksten voor notities en uitleg-hints.
+  const HINTS = {
+    nl: {
+      notesHelp: "Kies een naam en tik op vakjes waar die persoon misschien stond.",
+      wrong: (nm) => `${cap(nm)} staat nog niet op de goede plek. Haal die weg en kijk opnieuw naar de aanwijzingen.`,
+      taken: " De bezette rijen en kolommen vallen af.",
+      single: (nm, why, taken) => `Kijk naar ${nm}: ${why || "geen aanwijzing, maar"}${taken} Er is nog maar één vakje waar dat kan: het gemarkeerde vakje. Druk nog eens op Hint om ${nm} daar neer te zetten.`,
+      line: (kind, k, nm) => `In ${kind === "row" ? "rij" : "kolom"} ${k} moet iemand staan, en alleen ${nm} kan daar nog. Druk nog eens op Hint om ${nm} neer te zetten.`,
+      few: (nm, k) => `Dit is een lastige stap. ${cap(nm)} kan nog op ${k} plekken (gemarkeerd). Probeer ze een voor een: welke past bij de andere aanwijzingen? Druk nog eens op Hint voor het antwoord.`,
+    },
+    en: {
+      notesHelp: "Pick a name and tap squares where that person might have been.",
+      wrong: (nm) => `${cap(nm)} is not in the right place yet. Take it off and look at the clues again.`,
+      taken: " Rows and columns that are already taken are out.",
+      single: (nm, why, taken) => `Look at ${nm}: ${why || "no clue, but"}${taken} Only one square is left where that works: the highlighted one. Press Hint again to place ${nm} there.`,
+      line: (kind, k, nm) => `Someone has to be in ${kind} ${k}, and only ${nm} still fits there. Press Hint again to place ${nm}.`,
+      few: (nm, k) => `This one is tricky. ${cap(nm)} can still go in ${k} places (highlighted). Try each one: which fits the other clues? Press Hint again for the answer.`,
+    },
+  };
+  const HX = () => HINTS[P.lang] || HINTS.nl;
+
   /*
    * Verhalen per leeftijdsgroep. Elk verhaal heeft een eigen locatie met eigen kamers:
    * [NL "in/op …", NL label, EN "in/on …", EN label]. Per puzzel kiest de generator er één.
@@ -675,7 +696,9 @@
     const n = pz.n, victim = n - 1;
     const place = Array(n).fill(-1);
     const marks = new Set(), wrong = new Set();
-    let sel = 0, started = false, solved = false;
+    const pnotes = Array.from({ length: n * n }, () => new Set()); // notities: wie stond hier misschien?
+    const hintCells = new Set();
+    let sel = 0, started = false, solved = false, noteMode = false, pending = null;
 
     root.innerHTML = "";
     const wrap = el("div", "sp");
@@ -684,7 +707,13 @@
     story.append(el("h2", null, pz.story.icon + " " + S(pz).title), el("p", null, S(pz).intro));
     const { g, cells } = buildBoard(pz);
     const tools = el("div", "tools-slot");
-    board.append(story, g, tools);
+    const noteBtn = el("button", "btn sm sp-notebtn", "✏️ " + t("notes"));
+    noteBtn.title = HX().notesHelp;
+    noteBtn.onclick = () => { noteMode = !noteMode; render(); };
+    const noteRow = el("div", "sp-noterow");
+    noteRow.append(noteBtn, el("span", "sp-notehelp", HX().notesHelp));
+    const hint = P.hintBox();
+    board.append(story, g, noteRow, hint.el, tools);
 
     const side = el("div", "sp-side");
     side.append(el("h3", null, t("spSuspects")));
@@ -705,7 +734,17 @@
 
     cells.forEach((d, i) => d.addEventListener("click", () => {
       if (solved) return;
+      hintCells.clear();
       const occupant = place.indexOf(i);
+      if (noteMode) {
+        // Notitie: klein rondje van de gekozen persoon, of zonder persoon een ✗.
+        if (occupant >= 0) return;
+        if (isBlocked(pz.obj[i])) { flash(d); return; }
+        start();
+        if (sel !== null) { pnotes[i].has(sel) ? pnotes[i].delete(sel) : pnotes[i].add(sel); marks.delete(i); }
+        else marks.has(i) ? marks.delete(i) : marks.add(i);
+        return render();
+      }
       if (sel !== null) {
         if (isBlocked(pz.obj[i])) { flash(d); return; }
         start();
@@ -713,6 +752,7 @@
         place[sel] = i;
         marks.delete(i);
         wrong.delete(sel);
+        clearNotes(sel, i);
         // Daarna automatisch de volgende die nog geen plek heeft.
         const next = place.findIndex((c) => c < 0);
         sel = next >= 0 ? next : null;
@@ -724,6 +764,13 @@
       }
       render();
     }));
+
+    /** Iemand staat vast: zijn notities verdwijnen, net als notities van anderen in dezelfde rij of kolom. */
+    function clearNotes(p, i) {
+      const r = (i / n) | 0, c = i % n;
+      pnotes[i].clear();
+      pnotes.forEach((s, j) => { s.delete(p); if (((j / n) | 0) === r || j % n === c) s.clear(); });
+    }
 
     function flash(d) { d.classList.remove("nope"); void d.offsetWidth; d.classList.add("nope"); }
 
@@ -742,15 +789,23 @@
         const slot = d.querySelector(".sp-slot");
         slot.innerHTML = "";
         const p = place.indexOf(i);
-        d.classList.toggle("has-token", p >= 0);
+        d.classList.toggle("has-token", p >= 0 || (!marks.has(i) && pnotes[i].size > 0));
         if (p >= 0) {
           const tk = token(pz, p);
           if (bad.has(p)) tk.classList.add("conflict");
           if (wrong.has(p)) tk.classList.add("wrong");
           slot.append(tk);
         } else if (marks.has(i)) slot.append(el("span", "sp-mark", "✗"));
+        else if (pnotes[i].size) {
+          const box = el("span", "sp-pnotes");
+          [...pnotes[i]].sort((a, b) => a - b).forEach((q) => { const tk = token(pz, q); tk.classList.add("mini"); box.append(tk); });
+          slot.append(box);
+        }
         d.classList.toggle("target", sel !== null && !isBlocked(pz.obj[i]));
+        d.classList.toggle("hint", hintCells.has(i));
       });
+      noteBtn.classList.toggle("on", noteMode);
+      wrap.classList.toggle("noting", noteMode);
       items.forEach((li, p) => {
         li.classList.toggle("on", sel === p);
         li.classList.toggle("placed", place[p] >= 0);
@@ -792,6 +847,46 @@
       opts.onSolved && opts.onSolved();
     }
 
+    /**
+     * Zoekt de eenvoudigste volgende redenering, zoals een mens die zou doen:
+     * 1) staat er iemand verkeerd?  2) kan iemand nog maar op één plek?
+     * 3) kan in een rij of kolom nog maar één persoon staan?  4) anders: wie heeft de minste mogelijkheden?
+     */
+    function explain() {
+      const X = HX(), name = (p) => (p === victim ? personName(pz, p).replace(/^./, (ch) => ch.toLowerCase()) : personName(pz, p));
+      const bad = place.findIndex((c, p) => c >= 0 && c !== pz.sol.cells[p]);
+      if (bad >= 0) return { msg: X.wrong(name(bad)), cells: [place[bad]], wrong: bad, sel: bad };
+      const open = [...Array(n).keys()].filter((p) => place[p] < 0);
+      if (!open.length) return null;
+      const usedR = new Set(), usedC = new Set();
+      place.forEach((c) => { if (c >= 0) { usedR.add((c / n) | 0); usedC.add(c % n); } });
+      const cand = candidates(pz, pz.clues);
+      const free = (i) => !usedR.has((i / n) | 0) && !usedC.has(i % n) && place.indexOf(i) < 0;
+      const opt = {};
+      open.forEach((p) => (opt[p] = cand[p].filter(free)));
+      const why = (p) => pz.clues.filter((c) => c.p === p && c.t !== "alone").map((c) => "“" + clueText(pz, c) + "”").join(" ");
+      const taken = usedR.size ? X.taken : "";
+      // 2) Nog maar één plek
+      for (const p of open) if (opt[p].length === 1) {
+        return { msg: X.single(name(p), why(p), taken), cells: opt[p], place: { p, i: opt[p][0] }, sel: p };
+      }
+      // 3) Rij of kolom met nog maar één kandidaat
+      for (const [kind, key] of [["row", (i) => (i / n) | 0], ["col", (i) => i % n]]) {
+        for (let k = 0; k < n; k++) {
+          if ((kind === "row" ? usedR : usedC).has(k)) continue;
+          const who = open.filter((p) => opt[p].some((i) => key(i) === k));
+          if (who.length === 1) {
+            const p = who[0], line = [];
+            for (let j = 0; j < n; j++) line.push(kind === "row" ? k * n + j : j * n + k);
+            return { msg: X.line(kind, k + 1, name(p)), cells: line, place: { p, i: pz.sol.cells[p] }, sel: p };
+          }
+        }
+      }
+      // 4) Wie heeft de minste mogelijkheden?
+      const p = open.slice().sort((a, b) => opt[a].length - opt[b].length)[0];
+      return { msg: X.few(name(p), opt[p].length), cells: opt[p], place: { p, i: pz.sol.cells[p] }, sel: p };
+    }
+
     render();
 
     return {
@@ -804,17 +899,30 @@
           return bad ? t("nWrong", { n: bad }) : place.includes(-1) ? t("soFarGood") : t("allGood");
         } },
         { id: "hint", label: t("hint"), run() {
-          let p = sel !== null && place[sel] !== pz.sol.cells[sel] ? sel : place.findIndex((c, q) => c !== pz.sol.cells[q]);
-          if (p < 0) return t("spWho", { who: S(pz).culprit });
-          const target = pz.sol.cells[p];
-          const other = place.indexOf(target);
-          if (other >= 0 && other !== p) place[other] = -1;
-          place[p] = target;
-          wrong.delete(p);
           start();
-          opts.onHint && opts.onHint(2);
-          sel = place.findIndex((c) => c < 0);
-          if (sel < 0) sel = null;
+          // Tweede keer op Hint: de uitgelegde stap echt uitvoeren.
+          if (pending && place[pending.p] !== pending.i) {
+            const { p, i } = pending;
+            const other = place.indexOf(i);
+            if (other >= 0 && other !== p) place[other] = -1;
+            place[p] = i;
+            wrong.delete(p);
+            clearNotes(p, i);
+            pending = null; hintCells.clear(); hint.clear();
+            opts.onHint && opts.onHint(1);
+            sel = place.findIndex((c) => c < 0);
+            if (sel < 0) sel = null;
+            return render();
+          }
+          const step = explain();
+          if (!step) return t("spWho", { who: S(pz).culprit });
+          hintCells.clear();
+          step.cells.forEach((c) => hintCells.add(c));
+          pending = step.place || null;
+          if (step.wrong !== undefined) wrong.add(step.wrong);
+          if (step.sel !== undefined) sel = step.sel;
+          hint.show(step.msg);
+          opts.onHint && opts.onHint(1);
           render();
         } },
         { id: "all", label: t("solution"), confirm: t("confirmAll"), run() {
@@ -824,7 +932,8 @@
           finish();
         } },
         { id: "clear", label: t("clear"), confirm: t("confirmClear"), ghost: true, run() {
-          place.fill(-1); marks.clear(); wrong.clear(); sel = 0; render();
+          place.fill(-1); marks.clear(); wrong.clear(); pnotes.forEach((x) => x.clear());
+          hintCells.clear(); pending = null; hint.clear(); sel = 0; render();
         } },
       ],
     };

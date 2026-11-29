@@ -434,3 +434,125 @@ button { font: inherit; color: inherit; }
 .kp-key svg, .kp-back svg { display: inline-block; vertical-align: middle; }
 .kp-back { display: inline-flex; align-items: center; gap: 6px; margin: 0 auto; }
 .kp-slot:has(.kp-back) { text-align: center; }
+
+/* ── Uitleg-hints ── */
+.hintbox {
+  margin: 14px auto 0; max-width: 560px; padding: 10px 14px; border-radius: var(--radius);
+  background: var(--hl); color: var(--ink); font-size: 14px; line-height: 1.45;
+}
+@keyframes hintpulse { 0%, 100% { box-shadow: inset 0 0 0 3px var(--accent); } 50% { box-shadow: inset 0 0 0 5px var(--accent); } }
+
+/* ── Speurpuzzel: notities en hints ── */
+.sp-noterow { display: flex; align-items: center; gap: 10px; justify-content: center; margin-top: 12px; flex-wrap: wrap; }
+.sp-notehelp { font-size: 13px; color: var(--muted); display: none; }
+.sp.noting .sp-notehelp { display: inline; }
+.sp-notebtn.on { background: var(--primary); border-color: var(--primary); color: var(--on-primary); }
+.sp.noting .sp-grid { outline: 2px dashed var(--accent); outline-offset: 3px; }
+.sp-pnotes { display: flex; flex-wrap: wrap; gap: 2px; justify-content: center; align-content: center; padding: 8%; }
+.sp-token.mini {
+  width: calc(100cqw / var(--n) * .24); height: calc(100cqw / var(--n) * .24);
+  font-size: calc(100cqw / var(--n) * .14); box-shadow: none; opacity: .9;
+}
+.sp-token.mini.victim { font-size: calc(100cqw / var(--n) * .2); }
+.sp-cell.hint { animation: hintpulse 1.2s ease-in-out infinite; }
+.sd-cell.hintunit { box-shadow: inset 0 0 0 100px color-mix(in srgb, var(--accent) 14%, transparent); }
+
+/* ── Geheimschrift ── */
+.gs { outline: none; max-width: 820px; margin: 0 auto; }
+.gs-rule { text-align: center; color: var(--muted); font-size: 14px; margin: 0 0 18px; }
+.gs-how { text-align: center; color: var(--muted); font-size: 13px; margin: 12px 0 0; }
+.gs-board { display: flex; flex-wrap: wrap; gap: 14px 22px; justify-content: center; }
+.gs.lines .gs-board, .gs-board.lines { display: grid; grid-template-columns: auto auto; gap: 14px 16px; justify-content: center; align-items: center; }
+.gs-line { display: contents; }
+.gs-clue { text-align: right; }
+.gs-clue { font-size: 15px; color: var(--muted); max-width: 260px; }
+.gs-clue.emoji { font-size: 30px; }
+.noclue .gs-clue { display: none; }
+.gs-word { display: flex; gap: 4px; align-items: flex-end; }
+.gs-cell { display: flex; flex-direction: column; align-items: center; width: 34px; cursor: pointer; user-select: none; }
+.gs-l {
+  width: 34px; height: 38px; display: flex; align-items: center; justify-content: center;
+  font-size: 22px; font-weight: 650; border-bottom: 2px solid var(--ink); border-radius: 6px 6px 0 0; background: var(--paper);
+}
+.gs-n { font-size: 12px; color: var(--muted); margin-top: 3px; font-variant-numeric: tabular-nums; }
+.gs-punct { font-size: 22px; font-weight: 650; padding-bottom: 20px; }
+.gs-cell.given .gs-l { color: var(--muted); }
+.gs-cell.same .gs-l { background: var(--hl); }
+.gs-cell.sel .gs-l { background: var(--cur); }
+.gs-cell.wrong .gs-l { color: var(--wrong); }
+.gs-cell.hint .gs-l { box-shadow: inset 0 0 0 2px var(--accent); }
+.gs.solved .gs-l { background: var(--good); }
+.gs-meaning { text-align: center; font-size: 15px; background: var(--surface); padding: 8px 12px; border-radius: var(--radius); margin: 16px auto 0; max-width: 560px; }
+.gs-pad { margin-top: 20px; }
+.kp-key.used { opacity: .35; }
+.gs-table { display: flex; flex-wrap: wrap; gap: 6px; }
+.gs-th { font-size: 13px; margin: 22px 0 8px; }
+@media (max-width: 600px) {
+  .gs-cell, .gs-l { width: 28px; }
+  .gs-l { height: 32px; font-size: 19px; }
+  .gs-board { gap: 12px 14px; }
+}
+
+/* ── Woordladder ── */
+.wl { outline: none; max-width: 720px; margin: 0 auto; }
+.wl-rule { text-align: center; color: var(--muted); font-size: 14px; margin: 0 0 18px; }
+.wl-ladder { display: grid; gap: 8px; justify-content: center; }
+.wl-row { display: grid; grid-template-columns: auto minmax(0, 260px); gap: 16px; align-items: center; padding: 4px 8px; border-radius: 10px; }
+.wl-row.cur { background: var(--surface); }
+.wl-row.hint { box-shadow: inset 0 0 0 2px var(--accent); }
+.wl-cells { display: flex; gap: 5px; }
+.wl-cell {
+  width: 46px; height: 46px; display: flex; align-items: center; justify-content: center;
+  font-size: 24px; font-weight: 700; background: var(--paper); border: 1.5px solid var(--line-strong);
+  border-radius: 8px; cursor: pointer; user-select: none;
+}
+.wl-row.fixed .wl-cell { background: var(--ink); color: var(--bg); border-color: var(--ink); cursor: default; }
+.wl-cell.changed { background: var(--hl); }
+.wl-cell.sel { background: var(--cur); border-color: var(--ink); }
+.wl-row.wrong .wl-cell { color: var(--wrong); border-color: var(--wrong); }
+.wl.solved .wl-row:not(.fixed) .wl-cell { background: var(--good); }
+.wl-clue { font-size: 14px; color: var(--muted); }
+.wl-clue.emoji { font-size: 28px; }
+.noclue .wl-clue { visibility: hidden; }
+.wl-pad { margin-top: 20px; }
+@media (max-width: 600px) {
+  .wl-cell { width: 38px; height: 38px; font-size: 20px; }
+  .wl-row { grid-template-columns: auto; gap: 4px; justify-items: center; }
+  .wl-clue { text-align: center; }
+}
+
+/* ── Nonogram ── */
+.ng { max-width: 820px; margin: 0 auto; }
+.ng-rule { text-align: center; color: var(--muted); font-size: 14px; margin: 0 0 6px; }
+.ng-reveal { text-align: center; font-weight: 700; font-size: 17px; margin: 0 0 14px; min-height: 1.2em; }
+.ng-how { text-align: center; color: var(--muted); font-size: 13px; margin: 10px 0 0; }
+.ng-grid {
+  --cs: clamp(15px, calc((min(100vw, 780px) - 40px) / (var(--n) + var(--dr) * .62 + 1)), 48px);
+  display: grid; grid-template-columns: auto repeat(var(--n), var(--cs)); grid-auto-rows: auto;
+  justify-content: center; user-select: none; -webkit-user-select: none; touch-action: none;
+}
+.ng-corner { }
+.ng-cc, .ng-rc { display: flex; color: var(--ink); font-weight: 600; font-variant-numeric: tabular-nums; font-size: calc(var(--cs) * .46); }
+.ng-cc { flex-direction: column; justify-content: flex-end; align-items: center; gap: 1px; padding-bottom: 5px; line-height: 1.1; }
+.ng-rc { justify-content: flex-end; align-items: center; gap: calc(var(--cs) * .22); padding-right: 7px; height: var(--cs); }
+.ng-cc.done, .ng-rc.done { color: var(--muted); opacity: .45; }
+.ng-cell {
+  width: var(--cs); height: var(--cs); background: var(--paper); cursor: pointer; position: relative;
+  border-right: 1px solid var(--line-strong); border-bottom: 1px solid var(--line-strong);
+}
+.ng-grid > .ng-cell:nth-child(n) { }
+.ng-cell.br5 { border-right: 2px solid var(--ink); }
+.ng-cell.bb5 { border-bottom: 2px solid var(--ink); }
+.ng-cell.on { background: var(--ink); }
+.ng-cell.x::after { content: "✗"; position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; color: var(--muted); font-size: calc(var(--cs) * .6); }
+.ng-cell.wrong { box-shadow: inset 0 0 0 3px var(--wrong); }
+.ng-cell.hint:not(.on) { background: var(--hl); }
+.ng-cell.target { animation: hintpulse 1.2s ease-in-out infinite; }
+.ng.solved .ng-cell.x::after { content: none; }
+.ng.solved .ng-cell.on { background: var(--accent); }
+.ng-modes { display: flex; gap: 8px; justify-content: center; margin-top: 14px; }
+.ng-mode.on { background: var(--primary); border-color: var(--primary); color: var(--on-primary); }
+/* Bovenrand en linkerrand van het speelveld */
+.ng-grid { --edge: 2px solid var(--ink); }
+.ng-cell.bt { border-top: 2px solid var(--ink); }
+.ng-cell.bl { border-left: 2px solid var(--ink); }

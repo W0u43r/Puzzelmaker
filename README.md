@@ -3,7 +3,7 @@
 Puzzels om meteen in te vullen of af te drukken, van beginnende lezer tot volwassene, in het Nederlands en Engels.
 Puur HTML/CSS/JavaScript: geen installatie, geen build-stap, werkt offline.
 
-**Puzzelsoorten:** kruiswoord · woordzoeker · sudoku · rekenpuzzel · speurpuzzel
+**Puzzelsoorten:** kruiswoord · woordzoeker · sudoku · rekenpuzzel · speurpuzzel · geheimschrift · woordladder · nonogram
 **Extra:** timer, score met sterren, persoonlijk record per soort en niveau, NL/EN-wissel, printen (A4) met optionele oplossingspagina,
 klein schermtoetsenbord op tablet en telefoon (knop ⌨ schakelt naar het gewone toetsenbord).
 
@@ -49,6 +49,10 @@ js/puzzles/woordzoeker/           woordzoeker.js
 js/puzzles/sudoku/                sudoku.js
 js/puzzles/rekenen/               rekenen.js
 js/puzzles/speurpuzzel/           speurpuzzel.js (detective op een plattegrond, eigen variant op het murdoku-genre)
+js/puzzles/geheimschrift/         geheimschrift.js (getallen = letters; woorden, zinnen en spreekwoorden)
+js/puzzles/woordladder/           woordladder.js (één letter per stap; woorden uit de woordenbank)
+js/puzzles/nonogram/              nonogram.js (plaatjes 5×5 en 8×8, patronen 10×10 t/m 15×15)
+js/data/words-en-extra.js         extra korte Engelse woorden (vooral voor de woordladder)
 js/app.js                         app-schil: tabs, taal, niveau, timer, score, printen, URL
 ```
 
@@ -66,3 +70,19 @@ slachtoffer in een kamer was. 22 verhalen, per puzzel wordt er één gekozen:
 - 9–12 jaar: diamant, schilderij, schatkaart, maansteen, hoge hoed, filmscript
 - 12+: landhuis, cruise, kasteel, hotel, nachttrein, skichalet, theater, eiland
 De generator kiest net zoveel aanwijzingen dat er precies één oplossing is (gecontroleerd met een oplosser).
+
+## Uitleg-hints
+
+Bij sudoku, speurpuzzel, geheimschrift, woordladder en nonogram legt **Hint** eerst uit *waarom* een stap klopt
+(bijvoorbeeld "In deze rij kan de 7 maar op één plek") en markeert de plek. Druk nog eens op Hint om de stap uit te voeren.
+Een fout wordt eerst aangewezen. Elke druk op Hint kost 10% van de punten.
+
+## Notities
+
+Sudoku: ✏️ Notities (of Shift + cijfer). Speurpuzzel: ✏️ Notities aan, kies een naam en tik op vakjes waar die persoon
+misschien stond; er verschijnen kleine gekleurde rondjes. Wie je neerzet, verdwijnt uit de notities in dezelfde rij en kolom.
+
+## Nonogram
+
+Elke puzzel is op te lossen met alleen logica per rij en kolom (gecontroleerd met een lijnoplosser), en heeft dus één oplossing.
+Plaatjes toevoegen: in `PICS` een regel `["naam", "name", "#..#.|....."]` (`#` = ingekleurd); de app slaat plaatjes over die niet logisch op te lossen zijn.
