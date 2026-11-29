@@ -668,3 +668,8 @@ html[data-theme="donker"] .st-types .stars { color: #f2c94c; }
 .st-levels .level strong { font-size: 13px; }
 .st-formbtns { display: flex; gap: 8px; align-items: center; }
 .st-formbtns .st-rm { margin-left: auto; color: var(--wrong); }
+.st-blevels { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 2px; padding: 4px; background: var(--surface); border-radius: 12px; margin-bottom: 10px; }
+.st-blevels .level { text-align: center; padding: 6px 2px; white-space: normal; }
+.st-blevels .level strong { font-size: 13px; }
+.st-blevels .level span { font-variant-numeric: tabular-nums; }
+@media (max-width: 600px) { .st-blevels .level strong { font-size: 11.5px; } }

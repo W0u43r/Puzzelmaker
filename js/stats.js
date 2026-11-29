@@ -11,7 +11,7 @@
     statsBest: "langste: {n}", statsPuzzles: "Puzzels", statsPoints: "Punten", statsTime: "Speeltijd",
     statsThisWeek: "deze week", statsWeek: "Week {n}", statsPerType: "Per puzzelsoort", statsNone: "Nog niets gespeeld deze week.",
     statsBadges: "Prestaties", statsEarned: "{a} van {b} behaald", statsClear: "Overzicht wissen",
-    statsConfirmClear: "Je hele speelgeschiedenis en alle prestaties wissen?", statsNewBadge: "Nieuwe prestatie: {b}",
+    statsConfirmClear: "Je hele speelgeschiedenis en alle prestaties wissen?", statsNewBadge: "Nieuwe prestatie ({lv}): {b}",
     statsStreakNow: "🔥 {n} dagen op rij", statsPlayToday: "Speel vandaag een puzzel om je reeks te houden.",
     statsPrev: "Vorige week", statsNext: "Volgende week", close: "Sluiten",
     statsMe: "Ik", statsAddPlayer: "Speler", statsEdit: "Wijzig", statsNewPlayer: "Nieuwe speler", statsEditPlayer: "Speler wijzigen",
@@ -24,7 +24,7 @@
     statsBest: "longest: {n}", statsPuzzles: "Puzzles", statsPoints: "Points", statsTime: "Time played",
     statsThisWeek: "this week", statsWeek: "Week {n}", statsPerType: "By puzzle type", statsNone: "Nothing played this week yet.",
     statsBadges: "Achievements", statsEarned: "{a} of {b} earned", statsClear: "Clear overview",
-    statsConfirmClear: "Clear your whole play history and all achievements?", statsNewBadge: "New achievement: {b}",
+    statsConfirmClear: "Clear your whole play history and all achievements?", statsNewBadge: "New achievement ({lv}): {b}",
     statsStreakNow: "🔥 {n} days in a row", statsPlayToday: "Play a puzzle today to keep your streak.",
     statsPrev: "Previous week", statsNext: "Next week", close: "Close",
     statsMe: "Me", statsAddPlayer: "Player", statsEdit: "Edit", statsNewPlayer: "New player", statsEditPlayer: "Edit player",
@@ -115,31 +115,36 @@
       }),
     B("alltypes", "🌈", "Alleskunner", "All-rounder", "Los van elke puzzelsoort er één op.", "Solve one of every puzzle type.",
       (L) => { const s = new Set(solvedL(L).map((e) => e.ty)); return P.typeOrder.every((id) => s.has(id)); }),
-    B("level5", "🎓", "Meesterbrein", "Mastermind", "Los een puzzel op het hoogste niveau op.", "Solve a puzzle at the highest level.",
-      (L) => solvedL(L).some((e) => e.lv === 5)),
-    B("total25", "🥉", "25 puzzels", "25 puzzles", "Los in totaal 25 puzzels op.", "Solve 25 puzzles in total.",
+    B("stars5", "🌟", "Sterrenregen", "Star shower", "Haal 5 keer drie sterren.", "Get three stars 5 times.",
+      (L) => L.filter((e) => e.st === 3).length >= 5),
+    B("total25", "🥉", "25 puzzels", "25 puzzles", "Los 25 puzzels op dit niveau op.", "Solve 25 puzzles at this level.",
       (L) => solvedL(L).length >= 25),
-    B("total100", "🏆", "100 puzzels", "100 puzzles", "Los in totaal 100 puzzels op.", "Solve 100 puzzles in total.",
+    B("total100", "🏆", "100 puzzels", "100 puzzles", "Los 100 puzzels op dit niveau op.", "Solve 100 puzzles at this level.",
       (L) => solvedL(L).length >= 100),
     B("early", "🐦", "Vroege vogel", "Early bird", "Los een puzzel op vóór 8 uur 's ochtends.", "Solve a puzzle before 8 in the morning.",
       (L) => solvedL(L).some((e) => e.hr < 8)),
     B("night", "🦉", "Nachtuil", "Night owl", "Los een puzzel op na 10 uur 's avonds.", "Solve a puzzle after 10 at night.",
       (L) => solvedL(L).some((e) => e.hr >= 22)),
   ];
-  const earned = (log) => { const S = streaks(log); return new Set(BADGES.filter((b) => b.test(log, S)).map((b) => b.id)); };
+  // Prestaties gelden per niveau: alleen de puzzels van dat niveau tellen (ook voor de reeks-prestaties).
+  const earned = (log, lv) => {
+    const L = log.filter((e) => e.lv === lv), S = streaks(L);
+    return new Set(BADGES.filter((b) => b.test(L, S)).map((b) => b.id));
+  };
 
   /* ---------- Vastleggen ---------- */
   function record({ type, level, sec, points, stars, hints, revealed, target }) {
     const log = load();
-    const before = earned(log);
+    const before = earned(log, level);
     const now = new Date();
     log.push({
       d: dayKey(now), hr: now.getHours(), ty: type, lv: level, s: Math.round(sec),
       p: revealed ? 0 : points, st: revealed ? 0 : stars, h: hints, f: !revealed && !hints && sec <= target / 2, r: !!revealed,
     });
     save(log);
-    const after = earned(log);
+    const after = earned(log, level);
     renderButton();
+    badgeLevel = level;
     return { streak: streaks(log), newBadges: BADGES.filter((b) => after.has(b.id) && !before.has(b.id)) };
   }
 
@@ -170,7 +175,7 @@
     return `${Math.floor(m / 60)} ${P.lang === "nl" ? "u" : "h"} ${m % 60} min`;
   };
 
-  let dlg = null, weekOffset = 0, editing = null;
+  let dlg = null, weekOffset = 0, editing = null, badgeLevel = 0;
   function open() {
     weekOffset = 0; editing = null;
     if (!dlg) {
@@ -259,11 +264,20 @@
       types.append(ul);
     }
 
-    // Prestaties
-    const got = earned(log);
+    // Prestaties, per niveau
+    if (!badgeLevel) badgeLevel = current().level || 2;
+    const got = earned(log, badgeLevel);
     const badges = el("div", "st-sec");
     const bh = el("h3", null, t("statsBadges"));
     bh.append(el("span", "st-count", t("statsEarned", { a: got.size, b: BADGES.length })));
+    const lvBar = el("div", "st-blevels");
+    P.LEVELS.forEach((lv) => {
+      const n = lv.id === badgeLevel ? got.size : earned(log, lv.id).size;
+      const b = el("button", "level" + (lv.id === badgeLevel ? " on" : ""));
+      b.append(el("strong", null, P.L(lv.name)), el("span", null, `${n}/${BADGES.length}`));
+      b.onclick = () => { badgeLevel = lv.id; render(); };
+      lvBar.append(b);
+    });
     const grid = el("div", "st-badges");
     BADGES.forEach((b) => {
       const d = el("div", "st-badge" + (got.has(b.id) ? " got" : ""));
@@ -271,7 +285,7 @@
       d.append(el("span", "st-bi", b.icon), el("strong", null, P.L(b.name)), el("span", null, P.L(b.desc)));
       grid.append(d);
     });
-    badges.append(bh, grid);
+    badges.append(bh, lvBar, grid);
 
     const foot = el("div", "st-foot");
     if (log.length) {
@@ -289,7 +303,7 @@
   let onSwitch = null;
   function switchTo(id) {
     ls.set(CKEY, id);
-    weekOffset = 0;
+    weekOffset = 0; badgeLevel = 0;
     renderButton();
     render();
     onSwitch && onSwitch(current());

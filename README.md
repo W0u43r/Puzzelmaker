@@ -37,7 +37,7 @@ Records worden per browser bewaard (localStorage). Richttijden staan per type in
 
 ## Overzicht, reeks en prestaties
 
-Elke opgeloste puzzel wordt bewaard in de browser (`js/stats.js`, sleutel `puzzelmaker.log`; alleen op dit apparaat). De knop met het vlammetje bovenin opent **Mijn overzicht**: de reeks (dagen op rij, met record), een weekgrafiek (vorige weken terugbladeren), wat je per puzzelsoort speelde en 14 prestaties. Puzzels waarbij de oplossing getoond is, tellen niet mee. Controleren kost punten: elke fout die het aanwijst telt als een hint.
+Elke opgeloste puzzel wordt bewaard in de browser (`js/stats.js`, sleutel `puzzelmaker.log`; alleen op dit apparaat). De knop met het vlammetje bovenin opent **Mijn overzicht**: de reeks (dagen op rij, met record), een weekgrafiek (vorige weken terugbladeren), wat je per puzzelsoort speelde en 14 prestaties, per niveau (Starter … Volwassen apart; alleen puzzels van dat niveau tellen mee). Puzzels waarbij de oplossing getoond is, tellen niet mee. Controleren kost punten: elke fout die het aanwijst telt als een hint.
 
 **Spelers.** In het overzicht kun je spelers toevoegen (naam, plaatje, categorie = niveau). Elke speler heeft een eigen reeks, weekoverzicht, prestaties en records. Wie een andere speler kiest, krijgt meteen diens niveau; kiest een speler zelf een ander niveau, dan wordt dat zijn/haar nieuwe categorie. De eerste speler ("Ik") houdt de resultaten van vóór de spelers.
 

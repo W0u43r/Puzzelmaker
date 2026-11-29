@@ -90,7 +90,7 @@
         s.onclick = P.stats.open;
         box.append(s);
       });
-      toast(newBadges.length ? t("statsNewBadge", { b: `${newBadges[0].icon} ${P.L(newBadges[0].name)}` }) : t("solved") + " 🎉");
+      toast(newBadges.length ? t("statsNewBadge", { lv: P.L(level().name), b: `${newBadges[0].icon} ${P.L(newBadges[0].name)}` }) : t("solved") + " 🎉");
     }
     box.hidden = false;
     renderRecord();
