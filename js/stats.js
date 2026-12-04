@@ -125,11 +125,69 @@
       (L) => solvedL(L).some((e) => e.hr < 8)),
     B("night", "🦉", "Nachtuil", "Night owl", "Los een puzzel op na 10 uur 's avonds.", "Solve a puzzle after 10 at night.",
       (L) => solvedL(L).some((e) => e.hr >= 22)),
+    B("marathon", "🏃", "Marathon", "Marathon", "Los 5 puzzels op op één dag.", "Solve 5 puzzles in one day.",
+      (L) => Object.values(countBy(solvedL(L), (e) => e.d)).some((n) => n >= 5)),
+    B("tasting", "🎨", "Proeverij", "Taster", "Los op één dag 3 verschillende puzzelsoorten op.", "Solve 3 different puzzle types in one day.",
+      (L) => { const per = {}; solvedL(L).forEach((e) => (per[e.d] = per[e.d] || new Set()).add(e.ty)); return Object.values(per).some((x) => x.size >= 3); }),
+    B("fan", "💖", "Fan", "Fan", "Los 10 puzzels van dezelfde soort op.", "Solve 10 puzzles of the same type.",
+      (L) => Object.values(countBy(solvedL(L), (e) => e.ty)).some((n) => n >= 10)),
+    B("weekend", "🏖️", "Weekendpuzzelaar", "Weekend puzzler", "Los zowel op zaterdag als op zondag van hetzelfde weekend een puzzel op.", "Solve a puzzle on both Saturday and Sunday of the same weekend.",
+      (L) => { const days = new Set(solvedL(L).map((e) => e.d)); return [...days].some((k) => parseDay(k).getDay() === 6 && days.has(dayKey(addDays(parseDay(k), 1)))); }),
+    B("onfire", "🎯", "Op dreef", "On a roll", "Los 5 puzzels na elkaar op zonder hints.", "Solve 5 puzzles in a row without hints.",
+      (L) => { let run = 0; return L.some((e) => (run = !e.r && !e.h ? run + 1 : 0) >= 5); }),
+    B("fast3", "🚀", "Raket", "Rocket", "Wees 3 keer bliksemsnel.", "Be lightning fast 3 times.",
+      (L) => L.filter((e) => e.f).length >= 3),
+    B("patience", "🐢", "Lange adem", "Staying power", "Maak een puzzel af waar je meer dan 15 minuten over deed.", "Finish a puzzle that took you more than 15 minutes.",
+      (L) => solvedL(L).some((e) => e.s >= 900)),
+    B("points1000", "💰", "Puntenjager", "Point hunter", "Haal 1000 punten in één week.", "Score 1000 points in one week.",
+      (L) => { const per = {}; return solvedL(L).some((e) => { const k = dayKey(monday(parseDay(e.d))); return (per[k] = (per[k] || 0) + e.p) >= 1000; }); }),
+    B("stars20", "👑", "Sterrenkoning", "Star royalty", "Haal 20 keer drie sterren.", "Get three stars 20 times.",
+      (L) => L.filter((e) => e.st === 3).length >= 20),
+    B("comeback", "👋", "Welkom terug", "Welcome back", "Kom terug na een pauze van minstens een week.", "Come back after a break of at least a week.",
+      (L) => { const days = [...new Set(solvedL(L).map((e) => e.d))].sort(); return days.some((k, i) => i > 0 && Math.round((parseDay(k) - parseDay(days[i - 1])) / 864e5) >= 8); }),
+    B("streak14", "🗓️", "Twee weken", "Two weeks", "Speel 14 dagen achter elkaar.", "Play 14 days in a row.",
+      (L, S) => S.best >= 14),
+    B("regular", "📌", "Vaste klant", "Regular", "Speel op 20 verschillende dagen.", "Play on 20 different days.",
+      (L) => new Set(solvedL(L).map((e) => e.d)).size >= 20),
+    B("weekdays", "🧭", "Week rond", "Round the week", "Speel ooit op elke dag van de week, van maandag tot zondag.", "Play on every day of the week at some point, Monday to Sunday.",
+      (L) => new Set(solvedL(L).map((e) => parseDay(e.d).getDay())).size === 7),
+    B("total50", "🥈", "50 puzzels", "50 puzzles", "Los 50 puzzels op dit niveau op.", "Solve 50 puzzles at this level.",
+      (L) => solvedL(L).length >= 50),
+    B("morning", "🌅", "Ochtendmens", "Morning person", "Los 5 puzzels op vóór 9 uur 's ochtends.", "Solve 5 puzzles before 9 in the morning.",
+      (L) => solvedL(L).filter((e) => e.hr < 9).length >= 5),
+    B("lunch", "🥪", "Lunchpauze", "Lunch break", "Los een puzzel op tussen 12 en 1 uur 's middags.", "Solve a puzzle between 12 and 1 in the afternoon.",
+      (L) => solvedL(L).some((e) => e.hr === 12)),
+    B("hour", "⏳", "Puzzeluurtje", "Puzzle hour", "Puzzel in totaal een uur op één dag.", "Puzzle for an hour in total on one day.",
+      (L) => { const per = {}; return solvedL(L).some((e) => (per[e.d] = (per[e.d] || 0) + e.s) >= 3600); }),
+    B("rainbow", "🦚", "Regenboogdag", "Rainbow day", "Los op één dag van elke puzzelsoort er één op.", "Solve one of every puzzle type in one day.",
+      (L) => { const per = {}; solvedL(L).forEach((e) => (per[e.d] = per[e.d] || new Set()).add(e.ty)); return Object.values(per).some((x) => P.typeOrder.every((id) => x.has(id))); }),
+    B("perfectday", "✨", "Perfecte dag", "Perfect day", "Los op één dag minstens 3 puzzels op, allemaal met drie sterren.", "Solve at least 3 puzzles in one day, all with three stars.",
+      (L) => { const per = {}; L.forEach((e) => (per[e.d] = per[e.d] || []).push(e)); return Object.values(per).some((es) => es.length >= 3 && es.every((e) => e.st === 3)); }),
+    B("starrun", "💫", "Sterrenreeks", "Star streak", "Haal 5 keer na elkaar drie sterren.", "Get three stars 5 times in a row.",
+      (L) => { let run = 0; return L.some((e) => (run = e.st === 3 ? run + 1 : 0) >= 5); }),
+    B("points10000", "💎", "Puntenkoning", "Points champion", "Haal in totaal 10.000 punten op dit niveau.", "Score 10,000 points in total at this level.",
+      (L) => solvedL(L).reduce((a, e) => a + e.p, 0) >= 10000),
+    B("holiday", "🎄", "Feestpuzzel", "Holiday puzzle", "Los een puzzel op op eerste of tweede kerstdag of op nieuwjaarsdag.", "Solve a puzzle on Christmas Day, Boxing Day or New Year's Day.",
+      (L) => solvedL(L).some((e) => /-(12-25|12-26|01-01)$/.test(e.d))),
   ];
+  function countBy(list, key) { const o = {}; list.forEach((e) => { const k = key(e); o[k] = (o[k] || 0) + 1; }); return o; }
   // Prestaties gelden per niveau: alleen de puzzels van dat niveau tellen (ook voor de reeks-prestaties).
-  const earned = (log, lv) => {
+  const computed = (log, lv) => {
     const L = log.filter((e) => e.lv === lv), S = streaks(L);
-    return new Set(BADGES.filter((b) => b.test(L, S)).map((b) => b.id));
+    return BADGES.filter((b) => b.test(L, S)).map((b) => b.id);
+  };
+  // Eens verdiend, blijft verdiend: behaalde prestaties worden apart bewaard (per speler, per niveau).
+  // Zo raakt niemand iets kwijt als een voorwaarde later verandert of de geschiedenis ingekort wordt.
+  const BKEY = "puzzelmaker.badges";
+  const badgeKey = () => BKEY + suffixOf(current().id);
+  const loadBadges = () => { try { return JSON.parse(ls.get(badgeKey())) || {}; } catch (e) { return {}; } };
+  const earned = (log, lv) => {
+    const all = loadBadges();
+    const have = new Set(all[lv] || []);
+    const n = have.size;
+    computed(log, lv).forEach((id) => have.add(id));
+    if (have.size > n) { all[lv] = [...have]; ls.set(badgeKey(), JSON.stringify(all)); }
+    return new Set([...have].filter((id) => BADGES.some((b) => b.id === id)));   // alleen prestaties die nog bestaan tonen
   };
 
   /* ---------- Vastleggen ---------- */
@@ -290,7 +348,7 @@
     const foot = el("div", "st-foot");
     if (log.length) {
       const clr = el("button", "btn sm ghost", t("statsClear"));
-      clr.onclick = () => { if (confirm(t("statsConfirmClear"))) { save([]); renderButton(); render(); } };
+      clr.onclick = () => { if (confirm(t("statsConfirmClear"))) { save([]); ls.del(badgeKey()); renderButton(); render(); } };
       foot.append(clr);
     }
 
@@ -402,6 +460,7 @@
   function removeData(id) {
     const suf = suffixOf(id);
     ls.del(KEY + suf);
+    ls.del(BKEY + suf);
     try {
       Object.keys(localStorage).forEach((k) => {
         if (!k.startsWith("puzzelmaker.best.")) return;
