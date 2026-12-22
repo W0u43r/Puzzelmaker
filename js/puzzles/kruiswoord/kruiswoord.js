@@ -22,7 +22,7 @@
     create({ level, seed }) {
       const cfg = CFG[level - 1];
       const entries = P.bank(level).filter((e) => e.answer.length >= cfg.min && e.answer.length <= cfg.max);
-      const puzzle = P.kruiswoord.generate(entries, { count: cfg.count, maxSize: cfg.maxSize, attempts: 40 }, P.rng(seed));
+      const puzzle = P.kruiswoord.generate(entries, { count: cfg.count, maxSize: cfg.maxSize }, P.rng(seed));
       return Object.assign(puzzle, { cfg, seed });
     },
     summary: (p) => p.words.length + " " + t("words"),

@@ -37,7 +37,7 @@ Records worden per browser bewaard (localStorage). Richttijden staan per type in
 
 ## Overzicht, reeks en prestaties
 
-Elke opgeloste puzzel wordt bewaard in de browser (`js/stats.js`, sleutel `puzzelmaker.log`; alleen op dit apparaat). De knop met het vlammetje bovenin opent **Mijn overzicht**: de reeks (dagen op rij, met record), een weekgrafiek (vorige weken terugbladeren), wat je per puzzelsoort speelde en 14 prestaties, per niveau (Starter … Volwassen apart; alleen puzzels van dat niveau tellen mee). Puzzels waarbij de oplossing getoond is, tellen niet mee. Controleren kost punten: elke fout die het aanwijst telt als een hint.
+Elke opgeloste puzzel wordt bewaard in de browser (`js/stats.js`, sleutel `puzzelmaker.log`; alleen op dit apparaat). De knop met het vlammetje bovenin opent **Mijn overzicht**: de reeks (dagen op rij, met record), een weekgrafiek (vorige weken terugbladeren), wat je per puzzelsoort speelde en 36 prestaties, per niveau (Starter … Volwassen apart; alleen puzzels van dat niveau tellen mee). Behaalde prestaties worden apart bewaard (`puzzelmaker.badges`), dus eens verdiend blijft verdiend, ook als je voorwaarden later aanpast. Puzzels waarbij de oplossing getoond is, tellen niet mee. Controleren kost punten: elke fout die het aanwijst telt als een hint.
 
 **Spelers.** In het overzicht kun je spelers toevoegen (naam, plaatje, categorie = niveau). Elke speler heeft een eigen reeks, weekoverzicht, prestaties en records. Wie een andere speler kiest, krijgt meteen diens niveau; kiest een speler zelf een ander niveau, dan wordt dat zijn/haar nieuwe categorie. De eerste speler ("Ik") houdt de resultaten van vóór de spelers.
 
@@ -66,6 +66,10 @@ js/app.js                         app-schil: tabs, taal, niveau, timer, score, p
 - **Woorden toevoegen:** zet een regel `woord|omschrijving` bij in het juiste niveau. Accenten worden automatisch verwijderd; IJ telt als twee vakjes.
 - **Nieuwe taal:** voeg teksten toe aan `P.STRINGS` in `core.js`, een woordenbestand in `js/data/`, en een knop in `index.html`.
 - **Nieuw puzzeltype:** maak een map in `js/puzzles/` die `Puzzel.register({ id, label, targets, create, mount, renderPrint })` aanroept en laad hem in `index.html`. `mount` geeft `{ tools, actions }` terug en roept `onStart`, `onHint`, `onRevealAll` en `onSolved` aan; timer, score en werkbalk komen dan vanzelf mee.
+
+## Kruiswoord: kruisingen
+
+De generator bouwt eerst een paar roosters en verbetert het beste daarna in 300 rondes: zwak gekruiste woorden eruit, betere erin. Zo zit ongeveer de helft van de letters van elk woord ook in een ander woord en heeft bijna geen enkel woord maar één kruising. Per puzzel doet maar een deel van de woordenlijst mee, zodat niet steeds dezelfde woorden terugkomen.
 
 ## Speurpuzzel
 
