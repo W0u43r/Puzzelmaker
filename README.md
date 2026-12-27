@@ -77,14 +77,15 @@ Plattegrond met kamers en voorwerpen. In elke rij en kolom staat precies één p
 Op sommige voorwerpen kan niemand staan (plant, kast), op andere wel (stoel, bed, paard). "Naast" telt alleen binnen
 dezelfde kamer, niet door een muur heen. De dader is de enige die samen met het slachtoffer in een kamer was.
 
-- **Gebouw** (`makeOutline`): vierkant, L, Z, plus, U of met een binnenplaats.
+- **Gebouw** (`makeOutline`): vierkant, L, Z, T, H, plus, U, trap, afgerond of met een binnenplaats; sommige verhalen hebben een eigen vorm (`THEME`: schip, kasteel met kantelen).
 - **Kamers** (`makeRooms`): recht, met een lange gang, een middenkamer, L/T-vormen of grillig.
 - **Voorwerpen** (`OBJ`, per verhaal in `THINGS`): elke puzzel gebruikt een paar voorwerpen die bij de locatie passen.
 - **Aanwijzingen** (`types` in `CFG`): kamer, niet in kamer, A of B, op/in iets, op een leeg vakje, (niet) naast, kamer met/zonder iets,
-  grootste/kleinste kamer, rand, zelfde kamer als iemand, links/rechts/hoger/lager dan iemand, alleen, lege kamer, aantal verdachten.
+  grootste/kleinste kamer, rand, zelfde kamer als iemand, links/rechts/hoger/lager dan iemand (of precies één rij/kolom), bij een raam, iemand met een hoed/bril/sjaal, alleen, lege kamer, aantal verdachten.
+- **Tekening** (`drawFloorplan`, `portrait`): de vloer volgt uit de naam van de kamer (`FLOOR_RULES`), verdachten krijgen een getekend portret.
 - **Namen** (`NAMES`): per puzzel andere namen, altijd met verschillende beginletters.
 
-22 verhalen, per puzzel wordt er één gekozen:
+28 verhalen, per puzzel wordt er één gekozen:
 - 5–9 jaar: taart, klassenknuffel, wedstrijdbal, papegaai, cadeautje, zwembril, gouden ei, zak snoep
 - 9–12 jaar: diamant, schilderij, schatkaart, maansteen, hoge hoed, filmscript
 - 12+: landhuis, cruise, kasteel, hotel, nachttrein, skichalet, theater, eiland

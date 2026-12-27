@@ -47,6 +47,12 @@
     vaas:    { emoji: "🏺", nl: "vaas", en: "vase" },
     camera:  { emoji: "🎥", nl: "filmcamera", en: "film camera" },
     telescoop:{ emoji: "🔭", nl: "telescoop", en: "telescope" },
+    den:     { emoji: "🌲", nl: "dennenboom", en: "pine tree" },
+    sneeuwpop:{ emoji: "⛄", nl: "sneeuwpop", en: "snowman" },
+    popcorn: { emoji: "🍿", nl: "popcornkar", en: "popcorn stand" },
+    oven:    { emoji: "🍳", nl: "fornuis", en: "cooker" },
+    taart:   { emoji: "🎂", nl: "bruidstaart", en: "wedding cake" },
+    slee:    { emoji: "🛷", nl: "slee", en: "sledge", free: true, on: "zat op een slee", onEn: "was sitting on a sledge", at: "op een slee", atEn: "on a sledge" },
     lamp:    { emoji: "💡", nl: "lamp", en: "lamp" },
     // Voor kast en tafel bestaan geen duidelijke emoji's: eigen tekeningetjes in houtkleur.
     kast: { nl: "kast", en: "cupboard", svg: `<svg viewBox="0 0 24 24" aria-hidden="true">
@@ -75,8 +81,10 @@
     kasteel: "beeld vat kist tafel kast stoel bed paard",       hotel: "plant koffer lamp tafel kast piano stoel bed bank bad",
     trein: "koffer tafel kast lamp boeken stoel bed bank",      chalet: "plant kast tafel lamp boeken stoel bed bank bad",
     theater: "piano spiegel kist kast beeld stoel bank",        eiland: "rots palm vat koffer kist stoel bed tent kano zwemband",
+    ballon: "boom tafel rugzak popcorn lamp stoel bank paard",  wortel: "den rots kist tafel sneeuwpop stoel slee",
+    bot: "beeld kast vaas plant computer rots stoel bank",      recept: "kast tafel vat kist plant oven stoel bank",
+    bruiloft: "piano taart lamp plant beeld tafel stoel bank bad", safari: "cactus rots boom kist vat telescoop stoel bed tent",
   };
-  const HUES = [28, 210, 120, 330, 268, 48, 180, 0];
 
   // Per letter twee namen; per puzzel doen verschillende beginletters mee (die staan op de rondjes).
   const NAMES = {
@@ -223,6 +231,28 @@
               intro: "Op de camping is de zak snoep ineens leeg! Zoek uit waar iedereen was. Wie was er alleen met het snoep?" },
         en: { title: "Who ate all the sweets?", victim: "The bag of sweets", culprit: "sweet tooth",
               intro: "At the campsite the bag of sweets is suddenly empty! Work out where everyone was. Who was alone with the sweets?" } },
+      { id: "ballon", icon: "🎈", rooms: [
+          R("in de achtbaan", "Achtbaan", "on the roller coaster", "Coaster"),
+          R("in het reuzenrad", "Reuzenrad", "on the big wheel", "Big wheel"),
+          R("in het spookhuis", "Spookhuis", "in the haunted house", "Haunted house"),
+          R("bij de botsauto's", "Botsauto's", "at the bumper cars", "Bumper cars"),
+          R("bij de snoepkraam", "Snoepkraam", "at the sweet stall", "Sweets"),
+          R("bij de draaimolen", "Draaimolen", "at the merry-go-round", "Carousel"),
+          R("bij de waterbaan", "Waterbaan", "at the log flume", "Log flume"),
+          R("bij de ingang", "Ingang", "at the entrance", "Entrance")],
+        nl: { title: "Wie heeft de ballon laten knappen?", victim: "De ballon", verb: "hing", culprit: "prikker", intro: "PANG! In het pretpark is de grootste ballon geknapt. Zoek uit waar iedereen was. Wie was er alleen bij de ballon?" },
+        en: { title: "Who popped the balloon?", victim: "The balloon", culprit: "popper", intro: "BANG! The biggest balloon in the theme park has popped. Work out where everyone was. Who was alone with the balloon?" } },
+      { id: "wortel", icon: "🥕", rooms: [
+          R("op de ijsbaan", "IJsbaan", "on the ice rink", "Ice rink"),
+          R("op de sleeheuvel", "Sleeheuvel", "on the sledging hill", "Sledging hill"),
+          R("in de iglo", "Iglo", "in the igloo", "Igloo"),
+          R("in de blokhut", "Blokhut", "in the log cabin", "Log cabin"),
+          R("in het dennenbos", "Dennenbos", "in the pine woods", "Pine woods"),
+          R("bij de chocomelkkraam", "Chocomelk", "at the hot chocolate stall", "Hot chocolate"),
+          R("in de schuur", "Schuur", "in the shed", "Shed"),
+          R("in de sneeuwtuin", "Sneeuwtuin", "in the snow garden", "Snow garden")],
+        nl: { title: "Wie heeft de neus van de sneeuwpop?", victim: "De wortel", verb: "lag", culprit: "neuzendief", intro: "De sneeuwpop heeft geen neus meer! Iemand heeft de wortel gepakt. Wie was er alleen met de wortel?" },
+        en: { title: "Who took the snowman's nose?", victim: "The carrot", culprit: "nose thief", intro: "The snowman has lost his nose! Someone took the carrot. Who was alone with the carrot?" } },
     ],
     mid: [
       { id: "diamant", icon: "💎", rooms: MANOR,
@@ -295,9 +325,31 @@
               intro: "Het geheime script van de nieuwe film is weg uit de studio. Iemand wil het einde verklappen. Wie is de spion?" },
         en: { title: "Who stole the film script?", victim: "The script", culprit: "spy",
               intro: "The secret script of the new film is missing from the studio. Someone wants to spoil the ending. Who is the spy?" } },
+      { id: "bot", icon: "🦴", rooms: [
+          R("in de dinozaal", "Dinozaal", "in the dinosaur hall", "Dino hall"),
+          R("in de vlinderkas", "Vlinderkas", "in the butterfly house", "Butterflies"),
+          R("in de mineralenkamer", "Mineralen", "in the mineral room", "Minerals"),
+          R("in het lab", "Lab", "in the lab", "Lab"),
+          R("in het planetarium", "Planetarium", "in the planetarium", "Planetarium"),
+          R("in het archief", "Archief", "in the archive", "Archive"),
+          R("in de kelder", "Kelder", "in the basement", "Basement"),
+          R("in de binnentuin", "Binnentuin", "in the courtyard garden", "Garden")],
+        nl: { title: "Wie heeft het dinosaurusbot gestolen?", victim: "Het dinosaurusbot", verb: "lag", culprit: "bottendief", intro: "Het skelet van de T. rex mist ineens een bot! Het museum zat op slot, dus de dief is nog binnen. Wie is het?" },
+        en: { title: "Who stole the dinosaur bone?", victim: "The dinosaur bone", culprit: "bone thief", intro: "The T. rex skeleton is suddenly missing a bone! The museum was locked, so the thief is still inside. Who is it?" } },
+      { id: "recept", icon: "📜", rooms: [
+          R("in de keuken", "Keuken", "in the kitchen", "Kitchen"),
+          R("in de eetzaal", "Eetzaal", "in the dining room", "Dining room"),
+          R("in de bakkerij", "Bakkerij", "in the bakery", "Bakery"),
+          R("in de koelcel", "Koelcel", "in the cold store", "Cold store"),
+          R("in de wijnkelder", "Wijnkelder", "in the wine cellar", "Wine cellar"),
+          R("in de kruidentuin", "Kruidentuin", "in the herb garden", "Herb garden"),
+          R("in het kantoor", "Kantoor", "in the office", "Office"),
+          R("op het terras", "Terras", "on the terrace", "Terrace")],
+        nl: { title: "Wie heeft het geheime recept?", victim: "Het recept", verb: "lag", culprit: "receptendief", intro: "Het geheime recept van de chef-kok is verdwenen, vlak voor de grote kookwedstrijd. Wie heeft het meegenomen?" },
+        en: { title: "Who has the secret recipe?", victim: "The recipe", culprit: "recipe thief", intro: "The chef's secret recipe has vanished just before the big cooking contest. Who took it?" } },
     ],
     adult: [
-      { id: "landhuis", icon: "💀", rooms: MANOR,
+      { id: "landhuis", icon: "🕯️", rooms: MANOR,
         nl: { title: "Moord in het landhuis", victim: "Het slachtoffer", verb: "lag", culprit: "dader",
               intro: "In het landhuis is een lichaam gevonden. Reconstrueer waar iedereen was en ontmasker de dader." },
         en: { title: "Murder at the manor", victim: "The victim", culprit: "murderer",
@@ -393,21 +445,81 @@
               intro: "Zeven gasten zijn uitgenodigd op een privé-eiland. De boot komt pas morgen. Vannacht is de miljonair vermoord. Wie deed het?" },
         en: { title: "Murder on the island", victim: "The millionaire", culprit: "murderer",
               intro: "Seven guests were invited to a private island. The boat won't come until tomorrow. Tonight the millionaire was killed. Who did it?" } },
+      { id: "bruiloft", icon: "💍", rooms: [
+          R("in de feestzaal", "Feestzaal", "in the ballroom", "Ballroom"),
+          R("in de kapel", "Kapel", "in the chapel", "Chapel"),
+          R("in de rozentuin", "Rozentuin", "in the rose garden", "Rose garden"),
+          R("in de bruidssuite", "Bruidssuite", "in the bridal suite", "Bridal suite"),
+          R("in de keuken", "Keuken", "in the kitchen", "Kitchen"),
+          R("in de feesttent", "Feesttent", "in the marquee", "Marquee"),
+          R("bij de vijver", "Vijver", "by the pond", "Pond"),
+          R("in de garderobe", "Garderobe", "in the cloakroom", "Cloakroom")],
+        nl: { title: "Tot de dood ons scheidt", victim: "De ceremoniemeester", verb: "lag", culprit: "dader", intro: "Tijdens het bruiloftsfeest gaat het licht uit. Als het weer aangaat, ligt de ceremoniemeester dood op de grond. Wie deed het?" },
+        en: { title: "Till death do us part", victim: "The master of ceremonies", culprit: "murderer", intro: "During the wedding party the lights go out. When they come back on, the master of ceremonies lies dead. Who did it?" } },
+      { id: "safari", icon: "🦁", rooms: [
+          R("in de lodge", "Lodge", "in the lodge", "Lodge"),
+          R("op de savanne", "Savanne", "on the savannah", "Savannah"),
+          R("bij de drinkplaats", "Drinkplaats", "at the watering hole", "Watering hole"),
+          R("op de uitkijkpost", "Uitkijkpost", "at the lookout", "Lookout"),
+          R("in de garage", "Garage", "in the garage", "Garage"),
+          R("in de keuken", "Keuken", "in the kitchen", "Kitchen"),
+          R("bij het kampvuur", "Kampvuur", "by the campfire", "Campfire"),
+          R("in de trofeeënkamer", "Trofeeën", "in the trophy room", "Trophies")],
+        nl: { title: "De laatste safari", victim: "De gids", verb: "lag", culprit: "dader", intro: "Midden in de nacht klinkt er een schot in het safarikamp. De gids is dood. Een leeuw was het niet. Wie dan wel?" },
+        en: { title: "The last safari", victim: "The guide", culprit: "murderer", intro: "In the middle of the night a shot rings out in the safari camp. The guide is dead. It wasn't a lion. Then who was it?" } },
     ],
   };
 
   // Per niveau: roostergrootte, aantal kamers, verhaalgroep, soorten aanwijzingen en moeilijkheid.
   // cap: sterker dan dit hoeft een aanwijzing niet te zijn; laag = meer zwakke aanwijzingen combineren.
   // shape: kans op een gebouw dat niet gewoon vierkant is. things: [voorwerpen waar je niet, waar je wel op kunt].
-  const EASY = ["room", "on", "next", "edge"];
-  const MID = [...EASY, "notRoom", "with", "either", "roomHas", "size", "side", "notNext", "empty"];
+  const EASY = ["room", "on", "next", "edge", "window"];
+  const MID = [...EASY, "notRoom", "with", "either", "roomHas", "size", "side", "notNext", "empty", "step", "some"];
+  const HARD = [...MID, "alone", "roomNot", "floor", "count", "notWith", "withTrait", "notWindow"];
   const CFG = [
-    { n: 4, rooms: 3, tier: "kids",  types: EASY, each: true, cap: 9, shape: 0.25, things: [2, 1] },
-    { n: 4, rooms: 4, tier: "kids",  types: [...EASY, "with", "size", "roomHas"], each: true, cap: 9, shape: 0.35, things: [2, 2] },
-    { n: 5, rooms: 5, tier: "mid",   types: MID, cap: 1.8, shape: 0.55, things: [3, 2] },
-    { n: 6, rooms: 6, tier: "adult", types: [...MID, "alone", "roomNot", "floor", "count"], minimize: true, cap: 1.2, shape: 0.6, things: [3, 2] },
-    { n: 7, rooms: 7, tier: "adult", types: [...MID, "alone", "roomNot", "floor", "count"], minimize: true, cap: 0.8, shape: 0.65, things: [4, 3] },
+    { n: 4, rooms: [3, 3], tier: "kids",  types: EASY, each: true, cap: 9, shape: 0.35, things: [2, 1] },
+    { n: 4, rooms: [3, 4], tier: "kids",  types: [...EASY, "with", "size", "roomHas"], each: true, cap: 9, shape: 0.4, things: [2, 2] },
+    { n: 5, rooms: [4, 6], tier: "mid",   types: MID, cap: 1.8, shape: 0.65, things: [3, 2] },
+    { n: 6, rooms: [5, 7], tier: "adult", types: HARD, minimize: true, cap: 1.2, shape: 0.7, things: [3, 2] },
+    { n: 7, rooms: [6, 8], tier: "adult", types: HARD, minimize: true, cap: 0.8, shape: 0.75, things: [4, 3] },
   ];
+
+  // Uiterlijk van de verdachten waar aanwijzingen over kunnen gaan ("iemand met een hoed").
+  const TRAITS = {
+    hoed:  { nl: "een hoed", en: "a hat" },
+    bril:  { nl: "een bril", en: "glasses" },
+    sjaal: { nl: "een sjaal", en: "a scarf" },
+  };
+
+  // Gebouwen die bij het verhaal passen (naast de gewone vormen).
+  const THEME = { cruise: "schip", schatkaart: "schip", kasteel: "kantelen", eiland: "rond", maansteen: "plus", ballon: "rond", safari: "rond", schilderij: "tvorm", bot: "tvorm", theater: "trap" };
+
+  /**
+   * Vloer van een kamer, afgeleid van de naam. Buiten: gras, water, zand, sneeuw. Binnen: tegels of steen,
+   * en voor gewone kamers steeds een andere vloer (planken, visgraat, tapijt…). h = kleur (tint), s = hoe fel.
+   */
+  const FLOOR_RULES = [
+    ["snow", /ijsbaan|slee|iglo|sneeuw|dennenbos/, 205, 45], ["water", /meertje|haven|zwembad|diepe bad|pierenbad|glijbaan|vijver|waterbaan|drinkplaats/, 200, 85],
+    ["sand", /strand|piste|savanne|kampvuur/, 42, 80], ["grass", /tuin|veld|ligweide|boomgaard|speelplaats|bos$|kinderboerderij|erf$|kas$/, 105, 50],
+    ["stone", /kelder|kerker|grot|binnenplaats|klif|parkeerplaats|terras|ingang|garage|vuurtoren|kapel|trappenhuis|kruitkamer|uitkijkpost|toren/, 235, 16],
+    ["tile", /keuken|badkamer|douches|lab$|kantine|kombuis|wasserij|kleedkamer|sauna|fitness|café|aquarium|koelcel|bakkerij|luchtsluis/, 185, 45],
+  ];
+  const INDOOR = [["plank", 28, 65], ["dots", 345, 60], ["herring", 45, 60], ["checker", 265, 45], ["stripe", 215, 55], ["plank", 14, 60], ["dots", 165, 45], ["herring", 320, 45]];
+  const NO_WINDOW = /dek$|balkon|tribune|toneel|coulissen|gang$|kraaiennest|ruim$|achtbaan|reuzenrad|botsauto|draaimolen|kraam|loge|orkestbak|roer/;
+
+  const OUTSIDE = ["grass", "water", "sand", "snow"];
+  const INSIDE_ONLY = ["piano", "kast", "tv", "computer", "bad", "bed", "bank", "spiegel", "lamp", "oven", "boeken"];
+
+  function floors(story, roomIdx) {
+    const seen = {};
+    let k = 0;
+    return roomIdx.map((idx) => {
+      const nl = story.rooms[idx].nl, rule = FLOOR_RULES.find((f) => f[1].test(nl));
+      if (!rule) { const [kind, h, s] = INDOOR[k++ % INDOOR.length]; return { kind, h, s, windows: !NO_WINDOW.test(nl) }; }
+      const again = seen[rule[0]] = (seen[rule[0]] || 0) + 1;       // tweede tegelvloer: iets andere tint
+      return { kind: rule[0], h: rule[2] + (again - 1) * 28, s: rule[3], windows: rule[0] === "tile" };
+    });
+  }
 
   const S = (pz) => pz.story[P.lang] || pz.story.nl;
   const ROOM = (pz, rm) => pz.story.rooms[pz.roomIdx[rm]];
@@ -433,13 +545,14 @@
   const pickOne = (list, rand) => list[Math.floor(rand() * list.length)];
 
   /** Vorm van het gebouw: welke vakjes liggen erbuiten? */
-  function makeOutline(n, chance, rand) {
+  function makeOutline(n, chance, rand, theme) {
     const out = Array(n * n).fill(false);
     if (rand() >= chance) return out;
     const cut = (r0, c0, h, w) => { for (let r = r0; r < r0 + h; r++) for (let c = c0; c < c0 + w; c++) out[r * n + c] = true; };
     const big = Math.floor(n / 2);
     const corner = (k, h, w) => cut(k & 1 ? n - h : 0, k & 2 ? n - w : 0, h, w);
-    const kind = pickOne(n === 4 ? ["hoek", "hoek", "twee"] : ["hoek", "twee", "plus", "patio", "hap"], rand);
+    const kind = n > 4 && theme && rand() < 0.6 ? theme
+      : pickOne(n === 4 ? ["hoek", "hoek", "twee", "rond"] : ["hoek", "twee", "plus", "patio", "hap", "trap", "tvorm", "hvorm", "rond"], rand);
     if (kind === "hoek") {                               // L-vormig gebouw
       if (n === 4) corner(int(rand, 0, 3), 1, int(rand, 1, 2)); else corner(int(rand, 0, 3), int(rand, 1, big), int(rand, 2, big));
     } else if (kind === "twee") {                        // schuin tegenover elkaar een hoek eruit (Z-vorm)
@@ -448,6 +561,22 @@
     } else if (kind === "plus") {
       const h = n > 6 ? int(rand, 1, 2) : 1, w = h === 1 && n > 5 ? 2 : 1;
       for (let k = 0; k < 4; k++) corner(k, h, w);
+    } else if (kind === "rond") {                        // afgeronde hoeken
+      for (let k = 0; k < 4; k++) if (n > 4 || k === 0 || k === 3) corner(k, 1, 1);
+    } else if (kind === "schip") {                       // spitse voorkant aan één kant
+      const right = rand() < 0.5, d = n > 5 ? 2 : 1;
+      for (let j = 0; j < d; j++) for (const r of [j, n - 1 - j]) for (let x = 0; x < d - j; x++) out[r * n + (right ? n - 1 - x : x)] = true;
+    } else if (kind === "kantelen") {                    // kasteelmuur met kantelen
+      for (let c = 1; c < n - 1; c += 2) out[c] = true;
+    } else if (kind === "trap") {                        // één hoek trapsgewijs eraf
+      const k = int(rand, 0, 3), d = n > 5 ? 3 : 2;
+      for (let j = 0; j < d; j++) corner(k, j + 1, d - j);
+    } else if (kind === "tvorm") {
+      const top = rand() < 0.5 ? 0 : 1, w = n > 6 ? 2 : 1, h = int(rand, 1, 2);
+      corner(top, h, w); corner(top + 2, h, w);
+    } else if (kind === "hvorm") {                       // een hap uit twee kanten
+      const w = n % 2 ? 1 : 2, at = (n - w) / 2, flip = rand() < 0.5;
+      if (flip) { cut(0, at, 1, w); cut(n - 1, at, 1, w); } else { cut(at, 0, w, 1); cut(at, n - 1, w, 1); }
     } else if (kind === "patio") {                       // open binnenplaats
       const d = n % 2 ? (n > 5 ? pickOne([1, 3], rand) : 1) : 2, at = (n - d) / 2;
       cut(at, at, d, d);
@@ -574,6 +703,8 @@
       case "roomHas": return pz.info[rm].things.has(cl.a);
       case "roomNot": return !pz.info[rm].things.has(cl.a);
       case "size": return rm === pz[cl.a];
+      case "window": return pz.windows.has(i);
+      case "notWindow": return !pz.windows.has(i);
       case "edge": return cl.a === "top" ? r === 0 : cl.a === "bottom" ? r === n - 1 : cl.a === "left" ? c === 0 : c === n - 1;
       case "row": return r === cl.a;
       case "col": return c === cl.a;
@@ -581,7 +712,25 @@
     }
   }
 
-  const isPair = (c) => c.t === "with" || c.t === "side" || c.t === "alone";
+  const PAIR = ["with", "notWith", "side", "step", "alone"], isPair = (c) => PAIR.includes(c.t);
+  // Over een groep: pas te controleren als iedereen een plek heeft.
+  const GROUP = ["count", "some", "withTrait"], isGroup = (c) => GROUP.includes(c.t);
+
+  /** Klopt een groepsaanwijzing als iedereen staat? at[p] = vakje van persoon p. */
+  function groupOk(pz, c, at) {
+    const last = pz.n - 1;
+    let m = 0;
+    for (let q = 0; q < last; q++) {
+      if (c.t === "count") { if (pz.rooms[at[q]] === c.a) m++; continue; }
+      if (!pz.looks[q].traits.includes(c.a)) continue;
+      if (c.t === "some" ? (c.rm !== undefined ? pz.rooms[at[q]] === c.rm : pz.obj[at[q]] === c.o) : q !== c.p && pz.rooms[at[q]] === pz.rooms[at[c.p]]) return true;
+    }
+    return c.t === "count" && m === c.k;
+  }
+
+  const stepOk = (dir, a, b, n) => (dir === "up" || dir === "down"
+    ? ((b / n) | 0) - ((a / n) | 0) === (dir === "up" ? 1 : -1)
+    : (b % n) - (a % n) === (dir === "left" ? 1 : -1));
 
   /** Aanwijzingen over twee personen: kan p op vakje i staan als q op vakje j staat? */
   function pairOk(pz, pairs, p, i, q, j) {
@@ -594,6 +743,8 @@
       let a, b;
       if (c.p === p && c.q === q) { a = i; b = j; } else if (c.p === q && c.q === p) { a = j; b = i; } else continue;
       if (c.t === "with") { if (pz.rooms[a] !== pz.rooms[b]) return false; }
+      else if (c.t === "notWith") { if (pz.rooms[a] === pz.rooms[b]) return false; }
+      else if (c.t === "step") { if (!stepOk(c.a, a, b, n)) return false; }
       else if (c.a === "left") { if (a % n >= b % n) return false; }
       else if (c.a === "right") { if (a % n <= b % n) return false; }
       else if (c.a === "up") { if (((a / n) | 0) >= ((b / n) | 0)) return false; }
@@ -614,7 +765,7 @@
     };
     const cand = [];
     for (let p = 0; p < n; p++) {
-      const masks = clues.filter((c) => (c.p === p && !isPair(c)) || c.t === "empty").map(maskOf);
+      const masks = clues.filter((c) => (c.p === p && !isPair(c) && !isGroup(c)) || c.t === "empty").map(maskOf);
       cand[p] = [];
       for (let i = 0; i < n * n; i++) {
         if (!canStand(pz, i)) continue;
@@ -636,12 +787,12 @@
     const n = pz.n;
     const cand = candidates(pz, clues);
     const order = [...Array(n).keys()].sort((a, b) => cand[a].length - cand[b].length);
-    const pairs = clues.filter(isPair), counts = clues.filter((c) => c.t === "count");
+    const pairs = clues.filter(isPair), groups = clues.filter(isGroup);
     const usedR = Array(n).fill(false), usedC = Array(n).fill(false), at = Array(n);
     let count = 0;
     (function rec(k) {
       if (k === n) {
-        for (const c of counts) { let m = 0; for (let q = 0; q < n - 1; q++) if (pz.rooms[at[q]] === c.a) m++; if (m !== c.k) return false; }
+        for (const c of groups) if (!groupOk(pz, c, at)) return false;
         return ++count >= cap;
       }
       const p = order[k];
@@ -675,6 +826,7 @@
         add({ t: near.has(a) ? "next" : "notNext", p, a });
         add({ t: pz.info[rm].things.has(a) ? "roomHas" : "roomNot", p, a });
       });
+      if (pz.windows.size) add({ t: pz.windows.has(i) ? "window" : "notWindow", p });
       if (rm === pz.big) add({ t: "size", p, a: "big" });
       if (rm === pz.small) add({ t: "size", p, a: "small" });
       if (row(i) === 0) add({ t: "edge", p, a: "top" });
@@ -686,10 +838,25 @@
         if (q === p) continue;
         const j = pz.sol.cells[q];
         if (pz.rooms[j] === rm) { shared = true; if (p !== victim && q !== victim) add({ t: "with", p, q }); }
+        else if (p !== victim && q !== victim) add({ t: "notWith", p, q });
+        const dr = row(j) - row(i), dc = col(j) - col(i);
+        if (p !== victim && Math.abs(dr) === 1) add({ t: "step", p, q, a: dr > 0 ? "up" : "down" });
+        if (p !== victim && Math.abs(dc) === 1) add({ t: "step", p, q, a: dc > 0 ? "left" : "right" });
         // Het "slachtoffer" zelf krijgt geen aanwijzing over links en rechts, dat leest raar.
         if (p !== victim) { add({ t: "side", p, q, a: col(i) < col(j) ? "left" : "right" }); add({ t: "side", p, q, a: row(i) < row(j) ? "up" : "down" }); }
       }
       if (p !== victim && !shared) add({ t: "alone", p });
+    }
+    // "Iemand met een hoed was in de keuken": alleen als er meer mensen met een hoed zijn.
+    for (const a of Object.keys(TRAITS)) {
+      const who = [...Array(victim).keys()].filter((q) => pz.looks[q].traits.includes(a));
+      if (who.length < 2) continue;
+      who.forEach((q) => {
+        const i = pz.sol.cells[q];
+        if (pz.rooms[i] !== pz.rooms[pz.sol.cells[victim]]) add({ t: "some", p: -1, a, rm: pz.rooms[i] });
+        if (pz.obj[i]) add({ t: "some", p: -1, a, o: pz.obj[i] });
+      });
+      for (let p = 0; p < victim; p++) if (who.some((q) => q !== p && pz.rooms[pz.sol.cells[q]] === pz.rooms[pz.sol.cells[p]])) add({ t: "withTrait", p, a });
     }
     for (let a = 0; a < k; a++) {
       const m = pz.sol.cells.filter((i, q) => q !== victim && pz.rooms[i] === a).length;
@@ -725,11 +892,11 @@
         for (const c of pool[ty].slice(0, 3)) {
           const next = [...clues, c];
           const gain = coarse
-            ? (isPair(c) || ty === "count" ? 0.7 : base - looseness(pz, next))
+            ? (isPair(c) || isGroup(c) ? 0.7 : base - looseness(pz, next))
             : Math.log(cnt / Math.max(1, countSolutions(pz, next, cnt)));
           if (gain < 1e-6) { pool[ty].splice(pool[ty].indexOf(c), 1); continue; } // volgt al uit de rest
           // Sterker dan cap telt niet extra, en een soort die al vaak voorkomt is minder aantrekkelijk.
-          const v = (Math.min(gain, cfg.cap) / (1 + (used[ty] || 0))) * (0.6 + rand() * 0.8);
+          const v = (Math.min(gain, cfg.cap) / (1 + (used[ty] || 0) * (ty === "step" ? 2 : 1))) * (ty === "step" ? 0.6 : 1) * (0.6 + rand() * 0.8);
           if (!best || v > best.v) best = { c, ty, v };
         }
       }
@@ -756,29 +923,45 @@
   }
 
   function generate(cfg, rand) {
-    const n = cfg.n;
+    const n = cfg.n, k = int(rand, cfg.rooms[0], cfg.rooms[1]);
     // Verhaal kiezen (vast per puzzelnummer), met een paar voorwerpen die bij die plek passen en de namen.
     const story = pickOne(STORIES[cfg.tier], rand);
     const things = P.shuffle(THINGS[story.id].split(" "), rand);
     const blocked = things.filter((o) => !OBJ[o].free).slice(0, cfg.things[0]);
     const free = things.filter((o) => OBJ[o].free).slice(0, cfg.things[1]);
     const names = P.shuffle([...NAMES.nl.keys()], rand).slice(0, n - 1).sort((a, b) => a - b).map((k) => [k, rand() < 0.5 ? 0 : 1]);
+    // Hoe de verdachten eruitzien: haar, huidskleur en wat ze dragen.
+    const looks = names.map(() => ({ skin: int(rand, 0, 4), hair: int(rand, 0, 5), style: int(rand, 0, 4), traits: [] }));
+    Object.keys(TRAITS).forEach((tr) => P.shuffle([...looks.keys()], rand).slice(0, int(rand, 1, Math.max(1, Math.min(3, n - 3)))).forEach((q) => looks[q].traits.push(tr)));
     for (let attempt = 0; attempt < 400; attempt++) {
-      const out = makeOutline(n, cfg.shape, rand);
-      const rooms = makeRooms(n, cfg.rooms, out, rand);
+      const out = makeOutline(n, cfg.shape, rand, THEME[story.id]);
+      const rooms = makeRooms(n, k, out, rand);
       if (!rooms) continue;
-      const roomIdx = P.shuffle([...story.rooms.keys()], rand).slice(0, cfg.rooms);
+      const roomIdx = P.shuffle([...story.rooms.keys()], rand).slice(0, k);
+      const floor = floors(story, roomIdx);
       const obj = Array(n * n).fill(null);
       for (let i = 0; i < n * n; i++) {
         if (out[i]) continue;
         const x = rand();
         if (x < 0.18) obj[i] = pickOne(blocked, rand);
         else if (x < 0.36) obj[i] = pickOne(free, rand);
+        // Geen piano in de vijver of bad in het bos.
+        if (obj[i] && OUTSIDE.includes(floor[rooms[i]].kind) && INSIDE_ONLY.includes(obj[i])) obj[i] = null;
+      }
+      // Ramen in de buitenmuren van kamers die binnen zijn: "vakje,kant" (0 boven, 1 rechts, 2 onder, 3 links).
+      const panes = [], windows = new Set();
+      for (let i = 0; i < n * n; i++) {
+        if (rooms[i] === OUT || !floor[rooms[i]].windows) continue;
+        const r = (i / n) | 0, c = i % n;
+        [[r - 1, c], [r, c + 1], [r + 1, c], [r, c - 1]].forEach(([y, x], side) => {
+          const outside = y < 0 || x < 0 || y >= n || x >= n || rooms[y * n + x] === OUT;
+          if (outside && rand() < 0.3) { panes.push([i, side]); windows.add(i); }
+        });
       }
       // Oplossing: één persoon per rij en kolom, niet op een geblokkeerd vakje,
       // en precies één verdachte samen met het slachtoffer (laatste persoon) in een kamer.
       let sol = null;
-      for (let k = 0; k < 400 && !sol; k++) {
+      for (let j = 0; j < 400 && !sol; j++) {
         const cells = P.shuffle([...Array(n).keys()], rand).map((c, r) => r * n + c);
         if (cells.some((i) => out[i] || isBlocked(obj[i]))) continue;
         P.shuffle(cells, rand);
@@ -795,7 +978,7 @@
       });
       // Grootste en kleinste kamer: alleen bruikbaar als er geen twee even groot zijn.
       const only = (f) => { const v = f(...info.map((x) => x.size)), hit = info.filter((x) => x.size === v); return hit.length === 1 ? info.indexOf(hit[0]) : null; };
-      const pz = { n, rooms, obj, roomIdx, info, big: only(Math.max), small: only(Math.min), names, story, sol, cfg };
+      const pz = { n, rooms, obj, roomIdx, info, big: only(Math.max), small: only(Math.min), floor, panes, windows, looks, names, story, sol, cfg };
       const clues = makeClues(pz, cfg, rand, attempt > 300);
       if (!clues) continue;
       clues.sort((a, b) => a.p - b.p);
@@ -836,6 +1019,12 @@
         case "side": return `${nm} was further ${{ left: "left", right: "right", up: "up", down: "down" }[cl.a]} on the map than ${other}.`;
         case "edge": return `${nm} was ${{ top: "in the top row", bottom: "in the bottom row", left: "in the left column", right: "in the right column" }[cl.a]}.`;
         case "alone": return `${nm} was alone in a room.`;
+        case "window": return `${nm} was by a window.`;
+        case "notWindow": return `${nm} was not by a window.`;
+        case "notWith": return `${nm} was not in the same room as ${other}.`;
+        case "step": return `${nm} was exactly ${{ up: "one row above", down: "one row below", left: "one column to the left of", right: "one column to the right of" }[cl.a]} ${other}.`;
+        case "some": return `Someone wearing ${TRAITS[cl.a].en} ${cl.rm !== undefined ? "was " + roomIn(pz, cl.rm) : OBJ[cl.o].onEn}.`;
+        case "withTrait": return `${nm} was in a room with someone else wearing ${TRAITS[cl.a].en}.`;
         case "row": return `${nm} was in row ${cl.a + 1} (counting from the top).`;
         case "col": return `${nm} was in column ${cl.a + 1} (counting from the left).`;
         case "empty": return `There was nobody ${roomIn(pz, cl.a)}, and ${midName(pz, last)} wasn't there either.`;
@@ -859,6 +1048,12 @@
       case "side": return `${nm} ${stood} ${{ left: "verder naar links", right: "verder naar rechts", up: "hoger op de kaart", down: "lager op de kaart" }[cl.a]} dan ${other}.`;
       case "edge": return `${nm} ${verb} ${{ top: "in de bovenste rij", bottom: "in de onderste rij", left: "in de linkerkolom", right: "in de rechterkolom" }[cl.a]}.`;
       case "alone": return `${nm} was helemaal alleen in een kamer.`;
+      case "window": return `${nm} ${stood} bij een raam.`;
+      case "notWindow": return `${nm} ${stood} niet bij een raam.`;
+      case "notWith": return `${nm} was niet in dezelfde kamer als ${other}.`;
+      case "step": return `${nm} ${stood} precies ${{ up: "één rij hoger", down: "één rij lager", left: "één kolom verder naar links", right: "één kolom verder naar rechts" }[cl.a]} dan ${other}.`;
+      case "some": return `Iemand met ${TRAITS[cl.a].nl} ${cl.rm !== undefined ? "was " + roomIn(pz, cl.rm) : OBJ[cl.o].on}.`;
+      case "withTrait": return `${nm} was in een kamer met iemand anders die ${TRAITS[cl.a].nl} droeg.`;
       case "row": return `${nm} ${verb} in rij ${cl.a + 1} (van boven geteld).`;
       case "col": return `${nm} ${verb} in kolom ${cl.a + 1} (van links geteld).`;
       case "empty": return `${cap(roomIn(pz, cl.a))} was niemand, en ${midName(pz, last)} was daar ook niet.`;
@@ -876,11 +1071,84 @@
     return sp;
   }
 
-  function token(pz, p) {
-    if (p === pz.n - 1) return el("span", "sp-token victim", pz.story.icon);
-    const tk = el("span", "sp-token", suspect(pz, p)[0]);
-    tk.style.setProperty("--h", (p * 360) / (pz.n - 1) + 15);
+  const SKIN = ["#f6d3b8", "#eab98f", "#cf9465", "#a06a42", "#6f452b"];
+  const HAIR = ["#2b211c", "#5a3a22", "#a8652c", "#e0b45a", "#b9462f", "#8c8f96"];
+  const HAIRCUT = [
+    "M7 11.5C6.6 6.6 9 4.6 12 4.6s5.4 2 5 6.9C16 9.4 14.5 8.6 12 8.6S8 9.4 7 11.5z",                              // kort
+    "M6.6 17C5.4 9 7.4 4.4 12 4.4S18.6 9 17.4 17h-2.2c1.2-4 .9-7.6-3.2-8.2C7.900 9.400 7.600 13 8.800 17z",              // lang
+    "M7 11.5C6.6 7 9 5.200 12 5.200s5.400 1.800 5 6.300C16 9.600 14.500 9 12 9S8 9.600 7 11.500zM12 5.600a2.300 2.300 0 1 0-.01-4.600 2.300 2.300 0 0 0 .01 4.600z", // knot
+    "M6.500 11.500a2.300 2.300 0 0 1 .4-3.900 2.600 2.600 0 0 1 3-3 2.700 2.700 0 0 1 4.200 0 2.600 2.600 0 0 1 3 3 2.300 2.300 0 0 1 .4 3.900C16.500 9.700 14.500 8.900 12 8.900s-4.500.8-5.500 2.600z", // krullen
+    "M7 11.500C6.500 7 8.800 4.400 12.800 4.400c3 0 4.800 2.400 4.200 7.100-.5-1.700-1.400-2.500-2.600-2.700-2.600.9-5.400.6-7.400 2.700z",   // scheiding
+  ];
+  const TRAIT_SVG = {
+    sjaal: '<path d="M7.600 16.600c2.600 1.500 6.200 1.500 8.800 0l.6 2.300c-3 1.500-7 1.500-10 0z" fill="#d8433b"/><path d="M13.600 18.400l2.900-.5.5 4.600-2.700.3z" fill="#b93029"/>',
+    bril: '<g fill="#ffffff66" stroke="#23262d" stroke-width=".85"><circle cx="9.700" cy="12.200" r="1.850"/><circle cx="14.300" cy="12.200" r="1.850"/><path d="M11.550 12h.9"/></g>',
+    hoed: '<path d="M4.600 8.400c4.600 1.500 10.200 1.500 14.800 0l.3 1.300c-4.900 1.700-10.500 1.700-15.400 0z" fill="#3a2d26"/><path d="M7.600 8.600C7.700 4.500 8.500 2.300 12 2.300s4.300 2.200 4.400 6.300c-2.900.7-5.900.7-8.800 0z" fill="#4d3c32"/><path d="M7.600 8.700l.1-1.700c2.900.7 5.700.7 8.600 0l.1 1.700c-2.900.7-5.900.7-8.800 0z" fill="#d9a441"/>',
+  };
+
+  /** Getekend portretje van een verdachte. */
+  function portrait(look, hue) {
+    return `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.800 24c.3-4.600 3.600-6.800 8.200-6.800s7.900 2.200 8.200 6.800z" fill="hsl(${hue},55%,38%)"/>
+      <path d="M10.200 14.500h3.600v3.300c-1 1-2.600 1-3.600 0z" fill="${SKIN[look.skin]}" filter="brightness(.9)"/><ellipse cx="12" cy="11.600" rx="4.700" ry="5.200" fill="${SKIN[look.skin]}"/>
+      <circle cx="10" cy="12.200" r=".62" fill="#23262d"/><circle cx="14" cy="12.200" r=".62" fill="#23262d"/><path d="M10.400 14.500c1 .9 2.200.9 3.200 0" fill="none" stroke="#7a3b2c" stroke-width=".65" stroke-linecap="round"/>
+      <path d="${HAIRCUT[look.style]}" fill="${HAIR[look.hair]}"/>${look.traits.map((x) => TRAIT_SVG[x]).join("")}</svg>`;
+  }
+
+  const victimIcon = (pz) => (pz.cfg.tier === "adult" ? "💀" : pz.story.icon);
+
+  /** Rondje van een persoon. small = alleen de beginletter (voor notities). */
+  function token(pz, p, small) {
+    if (p === pz.n - 1) return el("span", "sp-token victim", victimIcon(pz));
+    const letter = suspect(pz, p)[0], hue = Math.round((p * 360) / (pz.n - 1) + 15), tk = el("span", "sp-token");
+    tk.style.setProperty("--h", hue);
+    if (small) { tk.textContent = letter; return tk; }
+    tk.classList.add("face");
+    tk.innerHTML = portrait(pz.looks[p], hue);
+    tk.append(el("b", null, letter));
     return tk;
+  }
+
+  // Vloerpatronen; maten in vakjes.
+  const PATTERNS = {
+    plank: [1, 0.5, '<path d="M0 .01H1M0 .26H1M.3 0V.25M.8 .25V.5"/>'],
+    herring: [0.4, 0.4, '<path d="M0 .2L.2 0L.4 .2M0 .4L.2 .2L.4 .4"/>'],
+    tile: [0.25, 0.25, '<path d="M0 0H.25M0 0V.25"/>'],
+    checker: [0.5, 0.5, '<path d="M0 0h.25v.25H0zM.25 .25h.25v.25h-.25z" class="f"/>'],
+    dots: [0.25, 0.25, '<circle cx=".06" cy=".06" r=".018" class="d"/><circle cx=".185" cy=".185" r=".018" class="d"/>'],
+    stripe: [0.25, 1, '<path d="M0 0h.12v1H0z" class="f"/>'],
+    grass: [0.5, 0.5, '<path d="M.08 .16l.02-.08.02.08.04-.06M.33 .4l.02-.08.02.08.04-.06M.36 .13l.02-.05.02.05"/>'],
+    water: [0.5, 0.3, '<path d="M0 .08q.0625-.05 .125 0t.125 0 .125 0 .125 0M-.12 .23q.0625-.05 .125 0t.125 0 .125 0 .125 0 .125 0"/>'],
+    sand: [0.5, 0.5, '<circle cx=".07" cy=".1" r=".012" class="d"/><circle cx=".3" cy=".05" r=".01" class="d"/><circle cx=".42" cy=".27" r=".013" class="d"/><circle cx=".16" cy=".33" r=".01" class="d"/><circle cx=".3" cy=".44" r=".012" class="d"/>'],
+    snow: [0.5, 0.5, '<path d="M.12 .07v.1M.077 .095l.086.05M.163 .095l-.086.05M.37 .32v.08M.335 .34l.07.04M.405 .34l-.07.04"/>'],
+    stone: [0.7, 0.5, '<path d="M0 .01H.7M0 .26H.7M.2 0V.25M.55 0V.25M.05 .25V.5M.38 .25V.5"/>'],
+  };
+  let boardNo = 0;
+
+  /** Vloeren (onder de vakjes) en muren met ramen (erboven), als twee tekeningen. */
+  function drawFloorplan(pz) {
+    const n = pz.n, id = "sp" + ++boardNo, svg = (cls, inner) => `<svg class="${cls}" viewBox="-.04 -.04 ${n + 0.08} ${n + 0.08}" aria-hidden="true">${inner}</svg>`;
+    const at = (r, c) => (r < 0 || c < 0 || r >= n || c >= n ? OUT : pz.rooms[r * n + c]);
+    const kinds = [...new Set(pz.floor.map((f) => f.kind))];
+    const defs = kinds.map((k) => `<pattern id="${id}${k}" patternUnits="userSpaceOnUse" width="${PATTERNS[k][0]}" height="${PATTERNS[k][1]}">${PATTERNS[k][2]}</pattern>`).join("");
+    let floor = "", lines = "", walls = "";
+    pz.floor.forEach((f, rm) => {
+      let d = "";
+      for (let i = 0; i < n * n; i++) if (pz.rooms[i] === rm) d += `M${i % n} ${(i / n) | 0}h1v1h-1z`;
+      floor += `<path d="${d}" class="sp-floor" shape-rendering="crispEdges" style="--h:${f.h};--s:${f.s}%"/><path d="${d}" fill="url(#${id}${f.kind})"/>`;
+    });
+    for (let r = 0; r <= n; r++) for (let c = 0; c <= n; c++) {
+      const here = at(r, c), up = at(r - 1, c), left = at(r, c - 1);
+      if (c < n && (here !== OUT || up !== OUT)) { const d = `M${c} ${r}h1`; if (here !== up) walls += d; else lines += d; }
+      if (r < n && (here !== OUT || left !== OUT)) { const d = `M${c} ${r}v1`; if (here !== left) walls += d; else lines += d; }
+    }
+    const panes = pz.panes.map(([i, side]) => {
+      const r = (i / n) | 0, c = i % n;
+      return side === 0 ? `M${c + 0.22} ${r}h.56` : side === 2 ? `M${c + 0.22} ${r + 1}h.56` : side === 1 ? `M${c + 1} ${r + 0.22}v.56` : `M${c} ${r + 0.22}v.56`;
+    }).join("");
+    return [
+      svg("sp-under", `<defs>${defs}</defs>${floor}<path d="${lines}" class="sp-lines"/>`),
+      svg("sp-over", `<path d="${walls}" class="sp-walls"/>${panes ? `<path d="${panes}" class="sp-pane"/><path d="${panes}" class="sp-glass"/>` : ""}`),
+    ];
   }
 
   const roomLabel = (pz, rm) => (P.lang === "en" ? ROOM(pz, rm).enL : ROOM(pz, rm).nlL);
@@ -904,16 +1172,12 @@
       best.v = (fits ? 100 : 0) + best.run;
       if (!label[rm] || best.v > label[rm].v) label[rm] = best;
     }
-    const cells = [];
+    const cells = [], [under, over] = drawFloorplan(pz);
+    g.insertAdjacentHTML("beforeend", under);
     for (let i = 0; i < n * n; i++) {
-      const r = (i / n) | 0, c = i % n, rm = pz.rooms[i];
+      const rm = pz.rooms[i];
       const d = el("div", "sp-cell");
       if (rm === OUT) d.classList.add("out");
-      else d.style.setProperty("--hue", HUES[pz.roomIdx[rm] % HUES.length]);
-      if (at(r, c + 1) !== rm) d.classList.add("br");
-      if (at(r + 1, c) !== rm) d.classList.add("bb");
-      if (c === 0 && rm !== OUT) d.classList.add("bl");
-      if (r === 0 && rm !== OUT) d.classList.add("bt");
       if (rm !== OUT && label[rm].i === i) {
         const name = roomLabel(pz, rm), sp = el("span", "sp-room" + (label[rm].up ? " up" : ""), name);
         sp.style.setProperty("--fit", Math.min(0.14, (label[rm].run * 0.92) / (name.length * 0.58)).toFixed(3));
@@ -924,6 +1188,7 @@
       g.append(d);
       cells.push(d);
     }
+    g.insertAdjacentHTML("beforeend", over);
     return { g, cells };
   }
 
@@ -933,6 +1198,7 @@
   function legend(pz) {
     const d = el("div", "sp-legend");
     present(pz).forEach((o) => { const x = el("span"); x.append(objIcon(o), " " + objName(o)); d.append(x); });
+    if (pz.panes.length) { const x = el("span"); x.append(el("i", "sp-winicon"), " " + (P.lang === "en" ? "window" : "raam")); d.append(x); }
     return d;
   }
 
@@ -953,6 +1219,9 @@
       const li = el("li");
       const head = el("div", "sp-head");
       head.append(token(pz, p), el("strong", null, personName(pz, p)));
+      // Alleen erbij zetten wat iemand draagt als er een aanwijzing over gaat.
+      const worn = p < pz.n - 1 ? pz.looks[p].traits.filter((x) => pz.clues.some((c) => (c.t === "some" || c.t === "withTrait") && c.a === x)) : [];
+      if (worn.length) head.append(el("span", "sp-worn", worn.map((x) => TRAITS[x][P.lang] || TRAITS[x].nl).join(" · ")));
       li.append(head);
       const mine = pz.clues.filter((c) => c.p === p);
       const ol = el("ul", "sp-clues");
@@ -978,6 +1247,7 @@
     if (no.length) out.push(en ? `Nobody can be on a square with a ${list(no)}.` : `Op een vakje met een ${list(no)} kan niemand staan.`);
     if (yes.length) out[out.length - 1] += en ? ` A ${list(yes)} is fine.` : ` Een ${list(yes)} mag wel.`;
     if (pz.clues.some((c) => c.t === "next" || c.t === "notNext")) out.push(t("spRuleNext"));
+    if (pz.clues.some((c) => c.t === "window" || c.t === "notWindow")) out.push(t("spRuleWindow"));
     if (pz.clues.some((c) => c.t === "size")) out.push(t("spRuleSize"));
     if (pz.rooms.includes(OUT)) out.push(t("spRuleOut"));
     return [...out, rule];
@@ -997,7 +1267,10 @@
     const wrap = el("div", "sp");
     const board = el("div", "sp-board");
     const story = el("div", "sp-story");
-    story.append(el("h2", null, pz.story.icon + " " + S(pz).title), el("p", null, S(pz).intro));
+    const words = el("div");
+    words.append(el("span", "sp-case", (P.lang === "en" ? "Case " : "Zaak ") + pz.seed), el("h2", null, S(pz).title), el("p", null, S(pz).intro));
+    story.append(el("span", "sp-storyicon", pz.story.icon), words);
+    story.style.setProperty("--h", [...pz.story.id].reduce((a, ch) => (a * 31 + ch.charCodeAt(0)) % 360, 7));
     const { g, cells } = buildBoard(pz);
     const tools = el("div", "tools-slot");
     const noteBtn = el("button", "btn sm sp-notebtn", "✏️ " + t("notes"));
@@ -1093,12 +1366,14 @@
         } else if (marks.has(i)) slot.append(el("span", "sp-mark", "✗"));
         else if (pnotes[i].size) {
           const box = el("span", "sp-pnotes");
-          [...pnotes[i]].sort((a, b) => a - b).forEach((q) => { const tk = token(pz, q); tk.classList.add("mini"); box.append(tk); });
+          [...pnotes[i]].sort((a, b) => a - b).forEach((q) => { const tk = token(pz, q, true); tk.classList.add("mini"); box.append(tk); });
           slot.append(box);
         }
         d.classList.toggle("target", sel !== null && canStand(pz, i));
         d.classList.toggle("hint", hintCells.has(i));
       });
+      // Opgelost: de kamer van de misdaad licht op.
+      if (solved) cells.forEach((d, i) => d.classList.toggle("scene", pz.rooms[i] === pz.rooms[pz.sol.cells[victim]]));
       noteBtn.classList.toggle("on", noteMode);
       wrap.classList.toggle("noting", noteMode);
       items.forEach((li, p) => {
@@ -1166,7 +1441,7 @@
       open.forEach((p) => open.forEach((q) => {
         if (p !== q && linked(p, q)) opt[p] = opt[p].filter((i) => start[q].some((j) => (i / n | 0) !== (j / n | 0) && i % n !== j % n && pairOk(pz, pairs, p, i, q, j)));
       }));
-      const why = (p) => pz.clues.filter((c) => c.p === p || c.q === p || c.t === "empty").map((c) => "“" + clueText(pz, c) + "”").join(" ");
+      const why = (p) => pz.clues.filter((c) => c.p === p || c.q === p || c.t === "empty" || (c.t === "some" && pz.looks[p] && pz.looks[p].traits.includes(c.a))).map((c) => "“" + clueText(pz, c) + "”").join(" ");
       const taken = usedR.size ? X.taken : "";
       // 2) Nog maar één plek
       for (const p of open) if (opt[p].length === 1) {
@@ -1281,7 +1556,7 @@
       const cfg = CFG[level - 1];
       return Object.assign(generate(cfg, P.rng(seed)), { seed });
     },
-    summary: (pz) => `${pz.n}×${pz.n} · ${pz.cfg.rooms} ${P.lang === "en" ? "rooms" : "kamers"}`,
+    summary: (pz) => `${pz.n}×${pz.n} · ${pz.roomIdx.length} ${P.lang === "en" ? "rooms" : "kamers"}`,
     mount,
     renderPrint,
   });
