@@ -1277,7 +1277,9 @@
     noteBtn.title = HX().notesHelp;
     noteBtn.onclick = () => { noteMode = !noteMode; render(); };
     const noteRow = el("div", "sp-noterow");
-    noteRow.append(noteBtn, el("span", "sp-notehelp", HX().notesHelp));
+    const undoBtn = el("button", "btn sm", "↩︎ " + t("undo"));
+    undoBtn.onclick = undo;
+    noteRow.append(undoBtn, noteBtn, el("span", "sp-notehelp", HX().notesHelp));
     const hint = P.hintBox();
     board.append(story, g, legend(pz), noteRow, hint.el, tools);
 
@@ -1300,7 +1302,39 @@
     function start() { if (!started) { started = true; opts.onStart && opts.onStart(); } }
     const toast = (msg) => opts.toast && opts.toast(msg);
 
-    cells.forEach((d, i) => d.addEventListener("click", () => {
+    // Ongedaan maken: vóór elke zet bewaren we hoe het bord erbij stond.
+    const past = [];
+    const snap = () => ({ place: place.slice(), marks: [...marks], notes: pnotes.map((x) => [...x]), wrong: [...wrong], sel });
+    const same = (a, b) => JSON.stringify([a.place, a.marks, a.notes]) === JSON.stringify([b.place, b.marks, b.notes]);
+    /** Voer een zet uit en onthoud de stand ervoor (alleen als er echt iets veranderde). */
+    function step(fn) {
+      const before = snap();
+      fn();
+      if (!same(before, snap())) past.push(before);
+      render();
+    }
+    function undo() {
+      if (solved || !past.length) return;
+      const old = past.pop(), now = snap();
+      // Een al aangewezen fout blijft rood zolang die persoon op dezelfde plek staat.
+      const red = [...Array(n).keys()].filter((p) => old.wrong.includes(p) || (now.wrong.includes(p) && old.place[p] === now.place[p]));
+      old.place.forEach((c, p) => (place[p] = c));
+      marks.clear(); old.marks.forEach((i) => marks.add(i));
+      pnotes.forEach((x, i) => { x.clear(); old.notes[i].forEach((q) => x.add(q)); });
+      wrong.clear(); red.forEach((p) => wrong.add(p));
+      sel = old.sel;
+      pending = null; hintCells.clear(); hint.clear();
+      render();
+    }
+    // Cmd+Z of Ctrl+Z op een toetsenbord doet hetzelfde.
+    document.addEventListener("keydown", function key(e) {
+      if (!wrap.isConnected) return document.removeEventListener("keydown", key);
+      if (!(e.metaKey || e.ctrlKey) || e.shiftKey || e.altKey || e.key.toLowerCase() !== "z" || /^(INPUT|TEXTAREA)$/.test(e.target.tagName || "")) return;
+      e.preventDefault();
+      undo();
+    });
+
+    cells.forEach((d, i) => d.addEventListener("click", () => step(() => {
       if (solved || pz.rooms[i] === OUT) return;
       hintCells.clear();
       const occupant = place.indexOf(i);
@@ -1311,7 +1345,7 @@
         start();
         if (sel !== null) { pnotes[i].has(sel) ? pnotes[i].delete(sel) : pnotes[i].add(sel); marks.delete(i); }
         else marks.has(i) ? marks.delete(i) : marks.add(i);
-        return render();
+        return;
       }
       if (sel !== null) {
         if (isBlocked(pz.obj[i])) { flash(d); return; }
@@ -1330,8 +1364,7 @@
       } else if (!isBlocked(pz.obj[i])) {
         marks.has(i) ? marks.delete(i) : marks.add(i);
       }
-      render();
-    }));
+    })));
 
     /** Iemand staat vast: zijn notities verdwijnen, net als notities van anderen in dezelfde rij of kolom. */
     function clearNotes(p, i) {
@@ -1374,6 +1407,7 @@
       });
       // Opgelost: de kamer van de misdaad licht op.
       if (solved) cells.forEach((d, i) => d.classList.toggle("scene", pz.rooms[i] === pz.rooms[pz.sol.cells[victim]]));
+      undoBtn.disabled = solved || !past.length;
       noteBtn.classList.toggle("on", noteMode);
       wrap.classList.toggle("noting", noteMode);
       items.forEach((li, p) => {
@@ -1482,25 +1516,26 @@
           // Tweede keer op Hint: de uitgelegde stap echt uitvoeren.
           if (pending && place[pending.p] !== pending.i) {
             const { p, i } = pending;
-            const other = place.indexOf(i);
-            if (other >= 0 && other !== p) place[other] = -1;
-            place[p] = i;
-            wrong.delete(p);
-            clearNotes(p, i);
             pending = null; hintCells.clear(); hint.clear();
             opts.onHint && opts.onHint(1);
-            sel = place.findIndex((c) => c < 0);
-            if (sel < 0) sel = null;
-            return render();
+            return step(() => {
+              const other = place.indexOf(i);
+              if (other >= 0 && other !== p) place[other] = -1;
+              place[p] = i;
+              wrong.delete(p);
+              clearNotes(p, i);
+              sel = place.findIndex((c) => c < 0);
+              if (sel < 0) sel = null;
+            });
           }
-          const step = explain();
-          if (!step) return t("spWho", { who: S(pz).culprit });
+          const tip = explain();
+          if (!tip) return t("spWho", { who: S(pz).culprit });
           hintCells.clear();
-          step.cells.forEach((c) => hintCells.add(c));
-          pending = step.place || null;
-          if (step.wrong !== undefined) wrong.add(step.wrong);
-          if (step.sel !== undefined) sel = step.sel;
-          hint.show(step.msg);
+          tip.cells.forEach((c) => hintCells.add(c));
+          pending = tip.place || null;
+          if (tip.wrong !== undefined) wrong.add(tip.wrong);
+          if (tip.sel !== undefined) sel = tip.sel;
+          hint.show(tip.msg);
           opts.onHint && opts.onHint(1);
           render();
         } },
@@ -1511,8 +1546,8 @@
           finish();
         } },
         { id: "clear", label: t("clear"), confirm: t("confirmClear"), ghost: true, run() {
-          place.fill(-1); marks.clear(); wrong.clear(); pnotes.forEach((x) => x.clear());
-          hintCells.clear(); pending = null; hint.clear(); sel = 0; render();
+          hintCells.clear(); pending = null; hint.clear();
+          step(() => { place.fill(-1); marks.clear(); wrong.clear(); pnotes.forEach((x) => x.clear()); sel = 0; });
         } },
       ],
     };

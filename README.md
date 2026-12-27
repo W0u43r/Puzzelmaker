@@ -82,6 +82,7 @@ dezelfde kamer, niet door een muur heen. De dader is de enige die samen met het 
 - **Voorwerpen** (`OBJ`, per verhaal in `THINGS`): elke puzzel gebruikt een paar voorwerpen die bij de locatie passen.
 - **Aanwijzingen** (`types` in `CFG`): kamer, niet in kamer, A of B, op/in iets, op een leeg vakje, (niet) naast, kamer met/zonder iets,
   grootste/kleinste kamer, rand, zelfde kamer als iemand, links/rechts/hoger/lager dan iemand (of precies één rij/kolom), bij een raam, iemand met een hoed/bril/sjaal, alleen, lege kamer, aantal verdachten.
+- **Ongedaan maken** (`step`/`undo` in `mount`): elke zet, notitie, hintstap en Wissen kan terug, ook met Cmd+Z.
 - **Tekening** (`drawFloorplan`, `portrait`): de vloer volgt uit de naam van de kamer (`FLOOR_RULES`), verdachten krijgen een getekend portret.
 - **Namen** (`NAMES`): per puzzel andere namen, altijd met verschillende beginletters.
 

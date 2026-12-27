@@ -480,6 +480,7 @@ html[data-theme="donker"] .sp-grid:not(.print) .sp-floor { fill: hsl(var(--h), c
 .sp-notehelp { font-size: 13px; color: var(--muted); display: none; }
 .sp.noting .sp-notehelp { display: inline; }
 .sp-notebtn.on { background: var(--primary); border-color: var(--primary); color: var(--on-primary); }
+.sp-noterow .btn:disabled { opacity: .4; cursor: default; }
 .sp.noting .sp-grid { outline: 2px dashed var(--accent); outline-offset: 3px; }
 .sp-pnotes { display: flex; flex-wrap: wrap; gap: 2px; justify-content: center; align-content: center; padding: 8%; }
 .sp-token.mini {
