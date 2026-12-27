@@ -243,7 +243,7 @@ button { font: inherit; color: inherit; }
 .sp-story p { margin: 0; font-size: 14px; color: var(--muted); }
 .sp-grid {
   display: grid; grid-template-columns: repeat(var(--n), 1fr); width: min(100%, calc(var(--n) * 76px));
-  margin: 0 auto; border: 2.5px solid var(--ink); container-type: inline-size; user-select: none;
+  margin: 0 auto; container-type: inline-size; user-select: none;
 }
 .sp-cell {
   position: relative; aspect-ratio: 1; cursor: pointer;
@@ -254,10 +254,21 @@ button { font: inherit; color: inherit; }
 }
 .sp-cell.br { border-right: 2.5px solid var(--ink); }
 .sp-cell.bb { border-bottom: 2.5px solid var(--ink); }
+.sp-cell.bl { border-left: 2.5px solid var(--ink); }
+.sp-cell.bt { border-top: 2.5px solid var(--ink); }
+.sp-cell.out { background: none; cursor: default; }
+.sp-cell.out:not(.br) { border-right-color: transparent; }
+.sp-cell.out:not(.bb) { border-bottom-color: transparent; }
+.sp-legend { display: flex; flex-wrap: wrap; gap: 4px 14px; justify-content: center; margin: 12px 0 0; font-size: 13px; color: var(--muted); }
+.sp-legend > span { display: inline-flex; align-items: center; gap: 4px; }
+.sp-legend .sp-obj { font-size: 17px; }
+.sp-general { background: var(--surface); border-radius: 10px; padding: 9px 12px; margin-bottom: 8px; font-size: 14px; }
+.sp-general ul { margin: 4px 0 0; padding-left: 18px; }
 .sp-room {
   position: absolute; top: 3%; left: 5%; z-index: 2; pointer-events: none; line-height: 1;
-  font-size: max(8px, calc(100cqw / var(--n) * .13)); font-weight: 600; color: var(--muted); white-space: nowrap;
+  font-size: max(8px, calc(100cqw / var(--n) * var(--fit, .13))); font-weight: 600; color: var(--muted); white-space: nowrap;
 }
+.sp-room.up { writing-mode: vertical-rl; top: 5%; left: 3%; }
 .sp-obj { font-size: calc(100cqw / var(--n) * .42); line-height: 1; display: inline-flex; }
 .sp-obj svg { width: 1.2em; height: 1.2em; display: block; }
 .sp-cell.has-token .sp-obj { position: absolute; right: 6%; bottom: 4%; font-size: calc(100cqw / var(--n) * .24); }
@@ -275,7 +286,6 @@ button { font: inherit; color: inherit; }
 .sp-cell.target:hover { box-shadow: inset 0 0 0 3px var(--accent); }
 .sp-cell.nope { animation: nope .4s; }
 @keyframes nope { 25%, 75% { transform: translateX(-3px); } 50% { transform: translateX(3px); } }
-.solved .sp-grid { border-color: var(--good); }
 .sp-side h3 { margin: 0 0 8px; font-size: 12px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
 .sp-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; }
 .sp-list > li { padding: 8px 10px; border-radius: 10px; cursor: pointer; border: 1px solid transparent; }
@@ -400,15 +410,20 @@ button { font: inherit; color: inherit; }
   .mt-grid.print .mt-num.given { background: none; border-color: transparent; }
   .mt-grid.print .mt-num.revealed { color: #000; }
   .sp-print { display: grid; grid-template-columns: 1.1fr 1fr; gap: 8mm; align-items: start; margin-top: 4mm; }
-  .sp-grid.print { width: 100%; border-color: #000; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  .sp-grid.print { width: 100%; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
   .sp-grid.print.small { width: min(60%, calc(var(--n) * 14mm)); margin: 4mm 0; }
   .sp-grid.print .sp-cell { cursor: default; }
   .sp-grid.print .sp-cell.br { border-right-color: #000; }
   .sp-grid.print .sp-cell.bb { border-bottom-color: #000; }
+  .sp-grid.print .sp-cell.bl { border-left-color: #000; }
+  .sp-grid.print .sp-cell.bt { border-top-color: #000; }
+  .sp-print .sp-legend { font-size: 9pt; justify-content: flex-start; }
+  .sp-print .sp-general { background: none; padding: 0 0 2mm; font-size: 10pt; }
   .sp-grid.print .sp-token { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
-  .sp-print .sp-list > li { padding: 1.5mm 0; break-inside: avoid; }
+  .sp-print .sp-list > li { padding: .6mm 0; break-inside: avoid; }
   .sp-print .sp-clues { font-size: 10pt; margin-left: 8mm; }
-  .sp-answer { font-size: 13pt; font-weight: 600; margin-top: 6mm; }
+  .sp-answer { font-size: 13pt; font-weight: 600; margin-top: 4mm; }
+  .sp-print + .prule { max-width: 100%; }
 }
 
 /* ── Klein schermtoetsenbord (tablet/telefoon) ── */

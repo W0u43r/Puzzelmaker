@@ -73,9 +73,18 @@ De generator bouwt eerst een paar roosters en verbetert het beste daarna in 300 
 
 ## Speurpuzzel
 
-Plattegrond met kamers en meubels. In elke rij en kolom staat precies één persoon (of het "slachtoffer").
-Op plant, kast en tafel kan niemand staan; op stoel en bed wel. De dader is de enige die samen met het
-slachtoffer in een kamer was. 22 verhalen, per puzzel wordt er één gekozen:
+Plattegrond met kamers en voorwerpen. In elke rij en kolom staat precies één persoon (of het "slachtoffer").
+Op sommige voorwerpen kan niemand staan (plant, kast), op andere wel (stoel, bed, paard). "Naast" telt alleen binnen
+dezelfde kamer, niet door een muur heen. De dader is de enige die samen met het slachtoffer in een kamer was.
+
+- **Gebouw** (`makeOutline`): vierkant, L, Z, plus, U of met een binnenplaats.
+- **Kamers** (`makeRooms`): recht, met een lange gang, een middenkamer, L/T-vormen of grillig.
+- **Voorwerpen** (`OBJ`, per verhaal in `THINGS`): elke puzzel gebruikt een paar voorwerpen die bij de locatie passen.
+- **Aanwijzingen** (`types` in `CFG`): kamer, niet in kamer, A of B, op/in iets, op een leeg vakje, (niet) naast, kamer met/zonder iets,
+  grootste/kleinste kamer, rand, zelfde kamer als iemand, links/rechts/hoger/lager dan iemand, alleen, lege kamer, aantal verdachten.
+- **Namen** (`NAMES`): per puzzel andere namen, altijd met verschillende beginletters.
+
+22 verhalen, per puzzel wordt er één gekozen:
 - 5–9 jaar: taart, klassenknuffel, wedstrijdbal, papegaai, cadeautje, zwembril, gouden ei, zak snoep
 - 9–12 jaar: diamant, schilderij, schatkaart, maansteen, hoge hoed, filmscript
 - 12+: landhuis, cruise, kasteel, hotel, nachttrein, skichalet, theater, eiland

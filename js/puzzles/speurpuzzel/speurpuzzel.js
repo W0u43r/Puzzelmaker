@@ -1,8 +1,11 @@
 /*
  * Puzzeltype "Speurpuzzel": een detectivepuzzel op een plattegrond.
- * - Het rooster is verdeeld in kamers met meubels.
+ * - Het gebouw heeft elke keer een andere vorm (vierkant, met een hap eruit, met een binnenplaats…)
+ *   en een andere indeling (rechte kamers, L-vormen, een gang, een middenkamer of grillig).
+ * - Elke locatie heeft eigen voorwerpen.
  * - In elke rij en elke kolom staat precies één persoon (of het "slachtoffer": taart, diamant…).
- * - Op een plant, kast of tafel kan niemand staan; op een stoel of bed wel.
+ * - Op sommige voorwerpen kan niemand staan (plant, kast), op andere wel (stoel, bed).
+ * - "Naast" een voorwerp betekent altijd: direct ernaast én in dezelfde kamer.
  * - Met de aanwijzingen zet je iedereen op de juiste plek.
  * - De dader is de enige die samen met het slachtoffer in een kamer was.
  * Elke puzzel heeft precies één oplossing (gecontroleerd met een oplosser).
@@ -13,32 +16,74 @@
   /* ---------------- Inhoud ---------------- */
 
   const OBJ = {
-    stoel: { emoji: "🪑", free: true },
-    bed:   { emoji: "🛏️", free: true },
-    plant: { emoji: "🪴" },
+    // free: hier kan iemand op of in. on/onEn: zinsdeel voor een persoon; at/atEn: voor het "slachtoffer".
+    // Zonder "at" komt het slachtoffer daar nooit terecht (een taart zit niet op een paard).
+    stoel:   { emoji: "🪑", nl: "stoel", en: "chair", free: true, on: "zat op een stoel", onEn: "was sitting on a chair", at: "op een stoel", atEn: "on a chair" },
+    bed:     { emoji: "🛏️", nl: "bed", en: "bed", free: true, on: "lag in bed", onEn: "was lying in bed", at: "op het bed", atEn: "on the bed" },
+    bank:    { emoji: "🛋️", nl: "bank", en: "sofa", free: true, on: "zat op de bank", onEn: "was sitting on the sofa", at: "op de bank", atEn: "on the sofa" },
+    bad:     { emoji: "🛁", nl: "bad", en: "bath", free: true, on: "zat in bad", onEn: "was in the bath", at: "in het bad", atEn: "in the bath" },
+    tent:    { emoji: "⛺", nl: "tent", en: "tent", free: true, on: "zat in een tentje", onEn: "was in a tent", at: "in een tentje", atEn: "in a tent" },
+    kano:    { emoji: "🛶", nl: "kano", en: "canoe", free: true, on: "zat in een kano", onEn: "was sitting in a canoe", at: "in een kano", atEn: "in a canoe" },
+    zwemband:{ emoji: "🛟", nl: "zwemband", en: "swim ring", free: true, on: "zat in een zwemband", onEn: "was sitting in a swim ring" },
+    paard:   { emoji: "🐴", nl: "paard", en: "horse", free: true, on: "zat op een paard", onEn: "was sitting on a horse" },
+    tractor: { emoji: "🚜", nl: "tractor", en: "tractor", free: true, on: "zat op een tractor", onEn: "was sitting on a tractor" },
+    plant:   { emoji: "🪴", nl: "plant", en: "plant" },
+    boom:    { emoji: "🌳", nl: "boom", en: "tree" },
+    palm:    { emoji: "🌴", nl: "palmboom", en: "palm tree" },
+    cactus:  { emoji: "🌵", nl: "cactus", en: "cactus" },
+    rots:    { emoji: "🪨", nl: "rots", en: "rock" },
+    hooi:    { emoji: "🌾", nl: "bos stro", en: "bundle of straw" },
+    vat:     { emoji: "🛢️", nl: "vat", en: "barrel" },
+    kist:    { emoji: "📦", nl: "kist", en: "crate" },
+    koffer:  { emoji: "🧳", nl: "koffer", en: "suitcase" },
+    rugzak:  { emoji: "🎒", nl: "rugzak", en: "backpack" },
+    anker:   { emoji: "⚓", nl: "anker", en: "anchor", an: true },
+    tv:      { emoji: "📺", nl: "televisie", en: "television" },
+    computer:{ emoji: "🖥️", nl: "computer", en: "computer" },
+    boeken:  { emoji: "📚", nl: "stapel boeken", en: "pile of books" },
+    piano:   { emoji: "🎹", nl: "piano", en: "piano" },
+    spiegel: { emoji: "🪞", nl: "spiegel", en: "mirror" },
+    beeld:   { emoji: "🗿", nl: "standbeeld", en: "statue" },
+    vaas:    { emoji: "🏺", nl: "vaas", en: "vase" },
+    camera:  { emoji: "🎥", nl: "filmcamera", en: "film camera" },
+    telescoop:{ emoji: "🔭", nl: "telescoop", en: "telescope" },
+    lamp:    { emoji: "💡", nl: "lamp", en: "lamp" },
     // Voor kast en tafel bestaan geen duidelijke emoji's: eigen tekeningetjes in houtkleur.
-    kast: { svg: `<svg viewBox="0 0 24 24" aria-hidden="true">
+    kast: { nl: "kast", en: "cupboard", svg: `<svg viewBox="0 0 24 24" aria-hidden="true">
       <rect x="4" y="2" width="16" height="18.5" rx="1.6" fill="#c08a55" stroke="#6e4524" stroke-width="1.2"/>
       <line x1="12" y1="2.6" x2="12" y2="19.9" stroke="#6e4524" stroke-width="1.1"/>
       <circle cx="10.3" cy="11.2" r="0.95" fill="#3d2410"/><circle cx="13.7" cy="11.2" r="0.95" fill="#3d2410"/>
       <rect x="5" y="20.5" width="2.2" height="1.8" fill="#6e4524"/><rect x="16.8" y="20.5" width="2.2" height="1.8" fill="#6e4524"/>
     </svg>` },
-    tafel: { svg: `<svg viewBox="0 0 24 24" aria-hidden="true">
+    tafel: { nl: "tafel", en: "table", svg: `<svg viewBox="0 0 24 24" aria-hidden="true">
       <rect x="1.8" y="7" width="20.4" height="3.2" rx="1" fill="#c08a55" stroke="#6e4524" stroke-width="1.2"/>
       <rect x="4" y="10.2" width="2.3" height="10.6" fill="#a87446" stroke="#6e4524" stroke-width="1"/>
       <rect x="17.7" y="10.2" width="2.3" height="10.6" fill="#a87446" stroke="#6e4524" stroke-width="1"/>
       <rect x="6.3" y="13.2" width="11.4" height="1.6" fill="#a87446"/>
     </svg>` },
   };
-  const BLOCKED = ["plant", "kast", "tafel"], FREE = ["stoel", "bed"];
-  const NO_BED = ["stoel", "plant", "kast", "tafel"];
+  // Welke voorwerpen horen bij welke locatie (per puzzel kiest de generator er een paar).
+  const THINGS = {
+    taart: "plant kast tafel tv lamp stoel bed bank bad",       cadeau: "plant kast tafel tv lamp stoel bed bank bad",
+    knuffel: "plant kast tafel boeken computer rugzak stoel bank", bal: "kast tafel rugzak boom lamp stoel bank",
+    papegaai: "boom rots cactus plant tafel stoel",             zwembril: "palm kast tafel rugzak plant stoel zwemband",
+    ei: "boom hooi vat kist tafel stoel paard tractor",         snoep: "boom rots tafel kist rugzak stoel bed tent kano",
+    diamant: "plant kast tafel boeken piano lamp stoel bed bank", landhuis: "plant kast tafel boeken piano lamp stoel bed bank",
+    schilderij: "beeld plant tafel kast vaas stoel bank",       schatkaart: "kist vat anker tafel stoel bed kano",
+    maansteen: "computer plant kist telescoop kast stoel bed",  hoed: "kist tafel vat spiegel kast stoel bed paard",
+    script: "lamp computer spiegel kast plant camera stoel bank", cruise: "plant tafel piano koffer lamp stoel bed bad zwemband",
+    kasteel: "beeld vat kist tafel kast stoel bed paard",       hotel: "plant koffer lamp tafel kast piano stoel bed bank bad",
+    trein: "koffer tafel kast lamp boeken stoel bed bank",      chalet: "plant kast tafel lamp boeken stoel bed bank bad",
+    theater: "piano spiegel kist kast beeld stoel bank",        eiland: "rots palm vat koffer kist stoel bed tent kano zwemband",
+  };
   const HUES = [28, 210, 120, 330, 268, 48, 180, 0];
 
-  const TXT = {
-    nl: { obj: { stoel: "stoel", bed: "bed", plant: "plant", kast: "kast", tafel: "tafel" },
-          names: ["Anna", "Bram", "Chris", "Daan", "Eva", "Fleur", "Gijs"] },
-    en: { obj: { stoel: "chair", bed: "bed", plant: "plant", kast: "cupboard", tafel: "table" },
-          names: ["Alice", "Ben", "Chloe", "Dan", "Emma", "Finn", "Grace"] },
+  // Per letter twee namen; per puzzel doen verschillende beginletters mee (die staan op de rondjes).
+  const NAMES = {
+    nl: ["Anna Amir", "Bram Bo", "Chris Carlijn", "Daan Dewi", "Eva Emre", "Fleur Finn", "Gijs Guusje", "Hanna Hugo", "Iris Ilias", "Jip Julia",
+         "Kees Kim", "Lotte Lars", "Mila Mees", "Noor Nick", "Olaf Olivia", "Pim Puck", "Ravi Roos", "Sem Sara", "Tess Tim", "Vera Victor", "Wout Willemijn"],
+    en: ["Alice Amir", "Ben Bella", "Chloe Charlie", "Dan Daisy", "Emma Ethan", "Finn Freya", "Grace George", "Hannah Hugo", "Iris Isaac", "Jack Julia",
+         "Katie Kai", "Lucy Leo", "Mia Max", "Nora Nick", "Oscar Olivia", "Poppy Pete", "Ravi Rose", "Sam Sarah", "Tess Tim", "Vera Victor", "Will Wendy"],
   };
 
   // Teksten voor notities en uitleg-hints.
@@ -95,7 +140,7 @@
               intro: "Op het feest is de taart verdwenen! Zet iedereen op de goede plek. Wie was er alleen met de taart?" },
         en: { title: "Who ate the cake?", victim: "The cake", culprit: "cake thief",
               intro: "The cake has vanished from the party! Put everyone in the right place. Who was alone with the cake?" } },
-      { id: "knuffel", icon: "🧸", objects: NO_BED, rooms: [
+      { id: "knuffel", icon: "🧸", rooms: [
           R("in het klaslokaal", "Klas", "in the classroom", "Classroom"),
           R("in de gymzaal", "Gymzaal", "in the gym", "Gym"),
           R("in de aula", "Aula", "in the hall", "Hall"),
@@ -108,7 +153,7 @@
               intro: "De knuffel van de klas is zoek! Waar was iedereen in de pauze? Wie was er alleen met de knuffel?" },
         en: { title: "Who hid the class teddy?", victim: "The teddy", culprit: "prankster",
               intro: "The class teddy is missing! Where was everyone at break time? Who was alone with the teddy?" } },
-      { id: "bal", icon: "⚽", objects: NO_BED, rooms: [
+      { id: "bal", icon: "⚽", rooms: [
           R("in de kleedkamer", "Kleedkamer", "in the changing room", "Changing room"),
           R("in de kantine", "Kantine", "in the clubhouse", "Clubhouse"),
           R("op het veld", "Veld", "on the pitch", "Pitch"),
@@ -121,7 +166,7 @@
               intro: "Vlak voor de wedstrijd is de bal weg! Zoek uit waar iedereen was. Wie was er alleen met de bal?" },
         en: { title: "Who took the match ball?", victim: "The ball", culprit: "ball thief",
               intro: "Just before kick-off the ball is gone! Work out where everyone was. Who was alone with the ball?" } },
-      { id: "papegaai", icon: "🦜", objects: NO_BED, rooms: [
+      { id: "papegaai", icon: "🦜", rooms: [
           R("in het apenhuis", "Apenhuis", "in the monkey house", "Monkeys"),
           R("in het aquarium", "Aquarium", "in the aquarium", "Aquarium"),
           R("in het vogelhuis", "Vogelhuis", "in the bird house", "Birds"),
@@ -139,7 +184,7 @@
               intro: "Het cadeautje voor oma is al open! Dat mocht nog niet. Wie was er alleen met het cadeautje?" },
         en: { title: "Who opened the present?", victim: "The present", culprit: "sneak",
               intro: "Grandma's present has already been opened! That wasn't allowed yet. Who was alone with the present?" } },
-      { id: "zwembril", icon: "🥽", objects: NO_BED, rooms: [
+      { id: "zwembril", icon: "🥽", rooms: [
           R("bij het diepe bad", "Diepe bad", "by the deep pool", "Deep pool"),
           R("bij het pierenbad", "Pierenbad", "by the paddling pool", "Paddling pool"),
           R("op de glijbaan", "Glijbaan", "on the slide", "Slide"),
@@ -152,7 +197,7 @@
               intro: "In het zwembad is de zwembril van de badmeester zoek! Waar was iedereen? Wie was er alleen met de zwembril?" },
         en: { title: "Who hid the goggles?", victim: "The goggles", culprit: "joker",
               intro: "The lifeguard's goggles are missing at the pool! Where was everyone? Who was alone with the goggles?" } },
-      { id: "ei", icon: "🥚", objects: NO_BED, rooms: [
+      { id: "ei", icon: "🥚", rooms: [
           R("in de stal", "Stal", "in the barn", "Barn"),
           R("in het kippenhok", "Kippenhok", "in the hen house", "Hen house"),
           R("in de schuur", "Schuur", "in the shed", "Shed"),
@@ -185,7 +230,7 @@
               intro: "De kostbare diamant is weg uit het landhuis! Ontdek waar iedereen was en wie er alleen bij de diamant was." },
         en: { title: "Who stole the diamond?", victim: "The diamond", culprit: "thief",
               intro: "The precious diamond has vanished from the manor! Work out where everyone was and who was alone with it." } },
-      { id: "schilderij", icon: "🖼️", objects: NO_BED, rooms: [
+      { id: "schilderij", icon: "🖼️", rooms: [
           R("in de grote zaal", "Grote zaal", "in the great hall", "Great hall"),
           R("in de beeldenzaal", "Beelden", "in the sculpture hall", "Sculptures"),
           R("in de museumwinkel", "Winkel", "in the gift shop", "Gift shop"),
@@ -237,7 +282,7 @@
               intro: "Vlak voor de show is de hoge hoed van de goochelaar weg. Zonder hoed geen konijn! Wie is de boef?" },
         en: { title: "Who stole the top hat?", victim: "The top hat", culprit: "crook",
               intro: "Just before the show the magician's top hat is gone. No hat, no rabbit! Who is the crook?" } },
-      { id: "script", icon: "🎬", objects: NO_BED, rooms: [
+      { id: "script", icon: "🎬", rooms: [
           R("in de studio", "Studio", "in the studio", "Studio"),
           R("in de kleedkamer", "Kleedkamer", "in the dressing room", "Dressing room"),
           R("in de make-upruimte", "Make-up", "in the make-up room", "Make-up"),
@@ -322,7 +367,7 @@
               intro: "Een sneeuwstorm sluit het chalet van de buitenwereld af. 's Ochtends wordt de berggids dood gevonden. Wie is de dader?" },
         en: { title: "Murder in the snow", victim: "The mountain guide", culprit: "murderer",
               intro: "A snowstorm cuts the chalet off from the world. In the morning the mountain guide is found dead. Who did it?" } },
-      { id: "theater", icon: "🎭", objects: NO_BED, rooms: [
+      { id: "theater", icon: "🎭", rooms: [
           R("op het toneel", "Toneel", "on the stage", "Stage"),
           R("in de coulissen", "Coulissen", "in the wings", "Wings"),
           R("in de kleedkamer", "Kleedkamer", "in the dressing room", "Dressing room"),
@@ -352,18 +397,23 @@
   };
 
   // Per niveau: roostergrootte, aantal kamers, verhaalgroep, soorten aanwijzingen en moeilijkheid.
+  // cap: sterker dan dit hoeft een aanwijzing niet te zijn; laag = meer zwakke aanwijzingen combineren.
+  // shape: kans op een gebouw dat niet gewoon vierkant is. things: [voorwerpen waar je niet, waar je wel op kunt].
+  const EASY = ["room", "on", "next", "edge"];
+  const MID = [...EASY, "notRoom", "with", "either", "roomHas", "size", "side", "notNext", "empty"];
   const CFG = [
-    { n: 4, rooms: 3, tier: "kids",  types: ["room", "on", "next", "edge"],                each: true },
-    { n: 4, rooms: 4, tier: "kids",  types: ["room", "on", "next", "edge"],                each: true },
-    { n: 5, rooms: 5, tier: "mid",   types: ["room", "notRoom", "on", "next", "edge"] },
-    { n: 6, rooms: 6, tier: "adult", types: ["room", "notRoom", "on", "next", "edge", "alone"], minimize: true },
-    { n: 7, rooms: 7, tier: "adult", types: ["room", "notRoom", "on", "next", "edge", "alone"], minimize: true, weak: true },
+    { n: 4, rooms: 3, tier: "kids",  types: EASY, each: true, cap: 9, shape: 0.25, things: [2, 1] },
+    { n: 4, rooms: 4, tier: "kids",  types: [...EASY, "with", "size", "roomHas"], each: true, cap: 9, shape: 0.35, things: [2, 2] },
+    { n: 5, rooms: 5, tier: "mid",   types: MID, cap: 1.8, shape: 0.55, things: [3, 2] },
+    { n: 6, rooms: 6, tier: "adult", types: [...MID, "alone", "roomNot", "floor", "count"], minimize: true, cap: 1.2, shape: 0.6, things: [3, 2] },
+    { n: 7, rooms: 7, tier: "adult", types: [...MID, "alone", "roomNot", "floor", "count"], minimize: true, cap: 0.8, shape: 0.65, things: [4, 3] },
   ];
 
-  const L = () => TXT[P.lang] || TXT.nl;
   const S = (pz) => pz.story[P.lang] || pz.story.nl;
   const ROOM = (pz, rm) => pz.story.rooms[pz.roomIdx[rm]];
   const isBlocked = (o) => !!o && !OBJ[o].free;
+  const OUT = -1;                                        // vakje buiten het gebouw
+  const canStand = (pz, i) => pz.rooms[i] !== OUT && !isBlocked(pz.obj[i]);
 
   /* ---------------- Generator ---------------- */
 
@@ -376,58 +426,198 @@
     return out;
   }
 
-  /** Verdeel het rooster in k aaneengesloten kamers (groeien vanuit willekeurige zaadjes). */
-  function makeRooms(n, k, rand) {
-    const room = Array(n * n).fill(-1), size = Array(k).fill(1);
-    P.shuffle([...Array(n * n).keys()], rand).slice(0, k).forEach((s, i) => (room[s] = i));
-    let left = n * n - k;
+  /** Buren in dezelfde kamer: door een muur heen telt niet als "naast". */
+  const roomNeighbours = (pz, i) => neighbours(i, pz.n).filter((j) => pz.rooms[j] === pz.rooms[i]);
+
+  const int = (rand, a, b) => a + Math.floor(rand() * (b - a + 1));
+  const pickOne = (list, rand) => list[Math.floor(rand() * list.length)];
+
+  /** Vorm van het gebouw: welke vakjes liggen erbuiten? */
+  function makeOutline(n, chance, rand) {
+    const out = Array(n * n).fill(false);
+    if (rand() >= chance) return out;
+    const cut = (r0, c0, h, w) => { for (let r = r0; r < r0 + h; r++) for (let c = c0; c < c0 + w; c++) out[r * n + c] = true; };
+    const big = Math.floor(n / 2);
+    const corner = (k, h, w) => cut(k & 1 ? n - h : 0, k & 2 ? n - w : 0, h, w);
+    const kind = pickOne(n === 4 ? ["hoek", "hoek", "twee"] : ["hoek", "twee", "plus", "patio", "hap"], rand);
+    if (kind === "hoek") {                               // L-vormig gebouw
+      if (n === 4) corner(int(rand, 0, 3), 1, int(rand, 1, 2)); else corner(int(rand, 0, 3), int(rand, 1, big), int(rand, 2, big));
+    } else if (kind === "twee") {                        // schuin tegenover elkaar een hoek eruit (Z-vorm)
+      const k = int(rand, 0, 1), w = n > 4 ? int(rand, 1, 2) : 1;
+      corner(k, 1, w); corner(3 - k, 1, w);
+    } else if (kind === "plus") {
+      const h = n > 6 ? int(rand, 1, 2) : 1, w = h === 1 && n > 5 ? 2 : 1;
+      for (let k = 0; k < 4; k++) corner(k, h, w);
+    } else if (kind === "patio") {                       // open binnenplaats
+      const d = n % 2 ? (n > 5 ? pickOne([1, 3], rand) : 1) : 2, at = (n - d) / 2;
+      cut(at, at, d, d);
+    } else {                                             // U-vorm: een hap uit één zijde
+      const w = n > 6 ? int(rand, 1, 3) : n - 4, d = int(rand, 1, big), at = int(rand, 2, n - w - 2), side = int(rand, 0, 3);
+      if (side === 0) cut(0, at, d, w); else if (side === 1) cut(n - d, at, d, w); else if (side === 2) cut(at, 0, w, d); else cut(at, n - d, w, d);
+    }
+    return out;
+  }
+
+  /** Splits een rechthoek met rechte muren in k rechthoeken: [r, c, h, w]. */
+  function split(rects, k, rand) {
+    rects = rects.slice();
+    while (rects.length < k) {
+      const can = rects.filter(([, , h, w]) => h * w >= 4 || Math.max(h, w) >= 4);
+      if (!can.length) return null;
+      can.sort((a, b) => b[2] * b[3] - a[2] * a[3]);
+      const rc = can[rand() < 0.75 ? 0 : Math.min(1, can.length - 1)], [r, c, h, w] = rc;
+      const down = h === w ? rand() < 0.5 : h > w, len = down ? h : w, min = (down ? w : h) === 1 ? 2 : 1;
+      if (len < min * 2) return null;
+      const a = int(rand, min, len - min);
+      rects.splice(rects.indexOf(rc), 1, ...(down ? [[r, c, a, w], [r + a, c, h - a, w]] : [[r, c, h, a], [r, c + a, h, w - a]]));
+    }
+    return rects;
+  }
+
+  /** Vanuit zaadjes laten groeien: grillige kamers. */
+  function grow(n, k, out, rand) {
+    const room = out.map((o) => (o ? OUT : -2)), size = Array(k).fill(1);
+    const cells = P.shuffle([...Array(n * n).keys()].filter((i) => !out[i]), rand);
+    cells.slice(0, k).forEach((s, i) => (room[s] = i));
+    let left = cells.length - k;
     while (left > 0) {
       // Laat de kleinste kamer die nog kan groeien eerst groeien → evenwichtiger kamers.
       const order = [...Array(k).keys()].sort((a, b) => size[a] - size[b] + (rand() - 0.5));
       let grown = false;
       for (const rm of order) {
         const edge = [];
-        for (let i = 0; i < n * n; i++) if (room[i] === rm) neighbours(i, n).forEach((j) => room[j] === -1 && edge.push(j));
+        for (let i = 0; i < n * n; i++) if (room[i] === rm) neighbours(i, n).forEach((j) => room[j] === -2 && edge.push(j));
         if (!edge.length) continue;
-        room[edge[Math.floor(rand() * edge.length)]] = rm;
+        room[pickOne(edge, rand)] = rm;
         size[rm]++; left--; grown = true;
         break;
       }
       if (!grown) return null;
     }
-    return size.every((s) => s >= 2) ? room : null;
+    return room;
   }
 
+  const LAYOUTS = {
+    /** Rechte kamers, zoals op een echte plattegrond. */
+    recht: (n, k, rand) => split([[0, 0, n, n]], k, rand),
+    /** Een lange gang van muur tot muur, met kamers aan weerszijden. */
+    gang(n, k, rand) {
+      const at = int(rand, 1, n - 2), rest = split([[0, 0, at, n], [at + 1, 0, n - at - 1, n]], k - 1, rand);
+      if (!rest) return null;
+      const all = [...rest, [at, 0, 1, n]];
+      return rand() < 0.5 ? all : all.map(([r, c, h, w]) => [c, r, w, h]);
+    },
+    /** Een kamer in het midden met de andere kamers eromheen. */
+    midden(n, k, rand) {
+      if (n < 5 || k < 5) return null;
+      const h = int(rand, 2, n - 3), w = int(rand, 2, n - 3), r = int(rand, 1, n - h - 1), c = int(rand, 1, n - w - 1);
+      const ring = rand() < 0.5
+        ? [[0, 0, r, c + w], [0, c + w, r + h, n - c - w], [r + h, c, n - r - h, n - c], [r, 0, n - r, c]]
+        : [[0, c, r, n - c], [r, c + w, n - r, n - c - w], [r + h, 0, n - r - h, c + w], [0, 0, r + h, c]];
+      const rest = split(ring, k - 1, rand);
+      return rest && [...rest, [r, c, h, w]];
+    },
+  };
+
+  /** Verdeel het gebouw in k aaneengesloten kamers, in een willekeurige bouwstijl. */
+  function makeRooms(n, k, out, rand) {
+    const style = pickOne(["recht", "gang", "midden", "hoekig", "hoekig", "grillig"], rand);
+    let room;
+    if (style === "grillig") room = grow(n, k, out, rand);
+    else {
+      const extra = style === "hoekig" ? int(rand, 1, 1 + (k >> 1)) : 0;
+      const rects = style === "hoekig" ? split([[0, 0, n, n]], k + extra, rand) : LAYOUTS[style](n, k, rand);
+      if (!rects) return null;
+      room = Array(n * n).fill(OUT);
+      rects.forEach(([r, c, h, w], id) => { for (let y = r; y < r + h; y++) for (let x = c; x < c + w; x++) room[y * n + x] = id; });
+      // Hoekig: twee rechthoeken naast elkaar samenvoegen tot een L, T of Z.
+      for (let left = rects.length; left > k; left--) {
+        const size = {}, pairs = [];
+        room.forEach((a, i) => { size[a] = (size[a] || 0) + 1; neighbours(i, n).forEach((j) => room[j] > a && pairs.push([a, room[j]])); });
+        pairs.sort((a, b) => size[a[0]] + size[a[1]] - size[b[0]] - size[b[1]]);
+        const [a, b] = pairs[Math.floor(rand() * Math.ceil(pairs.length / 2))];
+        room = room.map((x) => (x === b ? a : x));
+      }
+      room = room.map((x, i) => (out[i] ? OUT : x));
+      const ids = [...new Set(room)].filter((x) => x !== OUT);
+      if (ids.length !== k) return null;
+      room = room.map((x) => (x === OUT ? OUT : ids.indexOf(x)));
+    }
+    return room && tidy(room, n, k) ? room : null;
+  }
+
+  /** Elke kamer minstens 2 vakjes en uit één stuk, en geen kamer die alles opslokt. */
+  function tidy(room, n, k) {
+    const total = room.filter((x) => x !== OUT).length;
+    for (let rm = 0; rm < k; rm++) {
+      const cells = [];
+      room.forEach((x, i) => x === rm && cells.push(i));
+      if (cells.length < 2 || cells.length > total * 0.5) return false;
+      const seen = new Set([cells[0]]), todo = [cells[0]];
+      while (todo.length) neighbours(todo.pop(), n).forEach((j) => { if (room[j] === rm && !seen.has(j)) { seen.add(j); todo.push(j); } });
+      if (seen.size !== cells.length) return false;
+    }
+    return true;
+  }
+
+  /** Klopt deze aanwijzing als de persoon op vakje i staat? (aanwijzingen over één persoon) */
   function holds(cl, i, pz) {
-    const n = pz.n, r = (i / n) | 0, c = i % n;
+    const n = pz.n, r = (i / n) | 0, c = i % n, rm = pz.rooms[i];
     switch (cl.t) {
-      case "room": return pz.rooms[i] === cl.a;
-      case "notRoom": return pz.rooms[i] !== cl.a;
+      case "room": return rm === cl.a;
+      case "notRoom": case "empty": return rm !== cl.a;
+      case "either": return rm === cl.a || rm === cl.b;
       case "on": return pz.obj[i] === cl.a;
-      case "next": return neighbours(i, n).some((j) => pz.obj[j] === cl.a);
+      case "floor": return !pz.obj[i];
+      case "next": return roomNeighbours(pz, i).some((j) => pz.obj[j] === cl.a);
+      case "notNext": return !roomNeighbours(pz, i).some((j) => pz.obj[j] === cl.a);
+      case "roomHas": return pz.info[rm].things.has(cl.a);
+      case "roomNot": return !pz.info[rm].things.has(cl.a);
+      case "size": return rm === pz[cl.a];
       case "edge": return cl.a === "top" ? r === 0 : cl.a === "bottom" ? r === n - 1 : cl.a === "left" ? c === 0 : c === n - 1;
       case "row": return r === cl.a;
       case "col": return c === cl.a;
-      default: return true; // "alone" wordt aan het eind gecontroleerd
+      default: return true; // gaat over meer personen: zie pairOk en de telling in countSolutions
     }
   }
 
-  /** Per persoon de vakjes die nog kunnen volgens zijn eigen aanwijzingen. */
+  const isPair = (c) => c.t === "with" || c.t === "side" || c.t === "alone";
+
+  /** Aanwijzingen over twee personen: kan p op vakje i staan als q op vakje j staat? */
+  function pairOk(pz, pairs, p, i, q, j) {
+    const n = pz.n;
+    for (const c of pairs) {
+      if (c.t === "alone") {
+        if ((c.p === p || c.p === q) && pz.rooms[i] === pz.rooms[j]) return false;
+        continue;
+      }
+      let a, b;
+      if (c.p === p && c.q === q) { a = i; b = j; } else if (c.p === q && c.q === p) { a = j; b = i; } else continue;
+      if (c.t === "with") { if (pz.rooms[a] !== pz.rooms[b]) return false; }
+      else if (c.a === "left") { if (a % n >= b % n) return false; }
+      else if (c.a === "right") { if (a % n <= b % n) return false; }
+      else if (c.a === "up") { if (((a / n) | 0) >= ((b / n) | 0)) return false; }
+      else if (((a / n) | 0) <= ((b / n) | 0)) return false;
+    }
+    return true;
+  }
+
+  /** Per persoon de vakjes die nog kunnen volgens de aanwijzingen over die persoon alleen. */
   function candidates(pz, clues) {
     const n = pz.n;
     // Per aanwijzing één keer uitrekenen welke vakjes kloppen (snel bij herhaald tellen).
     const cache = pz._masks || (pz._masks = new WeakMap());
     const maskOf = (c) => {
       let m = cache.get(c);
-      if (!m) { m = new Uint8Array(n * n); for (let i = 0; i < n * n; i++) m[i] = holds(c, i, pz) ? 1 : 0; cache.set(c, m); }
+      if (!m) { m = new Uint8Array(n * n); for (let i = 0; i < n * n; i++) m[i] = pz.rooms[i] !== OUT && holds(c, i, pz) ? 1 : 0; cache.set(c, m); }
       return m;
     };
     const cand = [];
     for (let p = 0; p < n; p++) {
-      const masks = clues.filter((c) => c.p === p && c.t !== "alone").map(maskOf);
+      const masks = clues.filter((c) => (c.p === p && !isPair(c)) || c.t === "empty").map(maskOf);
       cand[p] = [];
       for (let i = 0; i < n * n; i++) {
-        if (isBlocked(pz.obj[i])) continue;
+        if (!canStand(pz, i)) continue;
         let ok = true;
         for (const m of masks) if (!m[i]) { ok = false; break; }
         if (ok) cand[p].push(i);
@@ -446,18 +636,19 @@
     const n = pz.n;
     const cand = candidates(pz, clues);
     const order = [...Array(n).keys()].sort((a, b) => cand[a].length - cand[b].length);
-    const alone = clues.filter((c) => c.t === "alone").map((c) => c.p);
+    const pairs = clues.filter(isPair), counts = clues.filter((c) => c.t === "count");
     const usedR = Array(n).fill(false), usedC = Array(n).fill(false), at = Array(n);
     let count = 0;
     (function rec(k) {
       if (k === n) {
-        for (const p of alone) for (let q = 0; q < n; q++) if (q !== p && pz.rooms[at[q]] === pz.rooms[at[p]]) return false;
+        for (const c of counts) { let m = 0; for (let q = 0; q < n - 1; q++) if (pz.rooms[at[q]] === c.a) m++; if (m !== c.k) return false; }
         return ++count >= cap;
       }
       const p = order[k];
-      for (const i of cand[p]) {
+      next: for (const i of cand[p]) {
         const r = (i / n) | 0, c = i % n;
         if (usedR[r] || usedC[c]) continue;
+        if (pairs.length) for (let x = 0; x < k; x++) if (!pairOk(pz, pairs, p, i, order[x], at[order[x]])) continue next;
         usedR[r] = usedC[c] = true; at[p] = i;
         if (rec(k + 1)) return true;
         usedR[r] = usedC[c] = false;
@@ -467,66 +658,85 @@
     return count;
   }
 
-  function cluePool(pz, cfg) {
-    const n = pz.n, victim = n - 1, pool = [];
-    const want = (ty) => cfg.types.includes(ty);
+  /** Alle ware aanwijzingen, per soort. */
+  function cluePool(pz, cfg, rand) {
+    const n = pz.n, victim = n - 1, k = pz.roomIdx.length, pool = {};
+    const add = (c) => { if (cfg.types.includes(c.t)) (pool[c.t] = pool[c.t] || []).push(c); };
+    const present = [...new Set(pz.obj.filter(Boolean))];
+    const row = (i) => (i / n) | 0, col = (i) => i % n;
     for (let p = 0; p < n; p++) {
-      const i = pz.sol.cells[p], r = (i / n) | 0, c = i % n;
-      if (want("room")) pool.push({ t: "room", p, a: pz.rooms[i] });
-      if (want("notRoom")) for (let rm = 0; rm < pz.roomIdx.length; rm++) if (rm !== pz.rooms[i]) pool.push({ t: "notRoom", p, a: rm });
-      if (want("on") && pz.obj[i]) pool.push({ t: "on", p, a: pz.obj[i] });
-      if (want("next")) [...new Set(neighbours(i, n).map((j) => pz.obj[j]).filter(Boolean))].forEach((o) => pool.push({ t: "next", p, a: o }));
-      if (want("edge")) {
-        if (r === 0) pool.push({ t: "edge", p, a: "top" });
-        if (r === n - 1) pool.push({ t: "edge", p, a: "bottom" });
-        if (c === 0) pool.push({ t: "edge", p, a: "left" });
-        if (c === n - 1) pool.push({ t: "edge", p, a: "right" });
+      const i = pz.sol.cells[p], rm = pz.rooms[i], others = [...Array(k).keys()].filter((x) => x !== rm);
+      add({ t: "room", p, a: rm });
+      others.forEach((a) => add({ t: "notRoom", p, a }));
+      P.shuffle(others.slice(), rand).slice(0, 2).forEach((x) => add(rand() < 0.5 ? { t: "either", p, a: rm, b: x } : { t: "either", p, a: x, b: rm }));
+      if (pz.obj[i]) add({ t: "on", p, a: pz.obj[i] }); else add({ t: "floor", p });
+      const near = new Set(roomNeighbours(pz, i).map((j) => pz.obj[j]).filter(Boolean));
+      present.forEach((a) => {
+        add({ t: near.has(a) ? "next" : "notNext", p, a });
+        add({ t: pz.info[rm].things.has(a) ? "roomHas" : "roomNot", p, a });
+      });
+      if (rm === pz.big) add({ t: "size", p, a: "big" });
+      if (rm === pz.small) add({ t: "size", p, a: "small" });
+      if (row(i) === 0) add({ t: "edge", p, a: "top" });
+      if (row(i) === n - 1) add({ t: "edge", p, a: "bottom" });
+      if (col(i) === 0) add({ t: "edge", p, a: "left" });
+      if (col(i) === n - 1) add({ t: "edge", p, a: "right" });
+      let shared = false;
+      for (let q = 0; q < n; q++) {
+        if (q === p) continue;
+        const j = pz.sol.cells[q];
+        if (pz.rooms[j] === rm) { shared = true; if (p !== victim && q !== victim) add({ t: "with", p, q }); }
+        // Het "slachtoffer" zelf krijgt geen aanwijzing over links en rechts, dat leest raar.
+        if (p !== victim) { add({ t: "side", p, q, a: col(i) < col(j) ? "left" : "right" }); add({ t: "side", p, q, a: row(i) < row(j) ? "up" : "down" }); }
       }
-      if (want("alone") && p !== victim) {
-        const shared = pz.sol.cells.some((j, q) => q !== p && pz.rooms[j] === pz.rooms[i]);
-        if (!shared) pool.push({ t: "alone", p });
-      }
+      if (p !== victim && !shared) add({ t: "alone", p });
     }
+    for (let a = 0; a < k; a++) {
+      const m = pz.sol.cells.filter((i, q) => q !== victim && pz.rooms[i] === a).length;
+      if (pz.rooms[pz.sol.cells[victim]] === a) continue;       // zou de dader te makkelijk verklappen
+      if (m) add({ t: "count", p: -1, a, k: m }); else add({ t: "empty", p: -1, a });
+    }
+    Object.values(pool).forEach((list) => P.shuffle(list, rand));
     return pool;
   }
 
-  function makeClues(pz, cfg, rand) {
+  function makeClues(pz, cfg, rand, lastResort) {
     const CAP = 400; // boven dit aantal oplossingen kiezen we op een snelle schatting
-    const pool = P.shuffle(cluePool(pz, cfg), rand);
-    const clues = [];
+    const pool = cluePool(pz, cfg, rand);
+    const clues = [], used = {};
     let cnt = countSolutions(pz, clues, CAP);
     let guard = 0;
     while (cnt > 1) {
-      if (++guard > 60) return null;
-      if (!pool.length) {
-        // Vangnet: geen gewone aanwijzing helpt meer → geef van een twijfelgeval de rij of kolom.
+      if (++guard > 80) return null;
+      const kinds = Object.keys(pool).filter((ty) => pool[ty].length);
+      if (!kinds.length) {
+        // Geen gewone aanwijzing helpt meer: liever een andere plattegrond proberen.
+        // Alleen als vangnet: geef van een twijfelgeval de rij of kolom.
+        if (!lastResort) return null;
         const p = Math.floor(rand() * pz.n), i = pz.sol.cells[p];
         const extra = rand() < 0.5 ? { t: "row", p, a: (i / pz.n) | 0 } : { t: "col", p, a: i % pz.n };
         if (!clues.some((c) => c.t === extra.t && c.p === p)) { clues.push(extra); cnt = countSolutions(pz, clues, CAP); }
         continue;
       }
-      // Probeer een handvol aanwijzingen en kies er een die het aantal mogelijkheden verkleint.
-      const tries = [];
-      const coarse = cnt >= CAP;
-      const base = coarse ? looseness(pz, clues) : 0;
-      for (let k = 0; k < Math.min(8, pool.length); k++) {
-        const next = [...clues, pool[k]];
-        // Veel oplossingen: vergelijk op schatting (hoeveel ruimte valt weg). Weinig: exact tellen.
-        tries.push(coarse ? { k, c: looseness(pz, next) - base + CAP, coarse } : { k, c: countSolutions(pz, next, cnt) });
+      // Bekijk van elke soort een paar aanwijzingen. Hoeveel mogelijkheden vallen er weg?
+      const coarse = cnt >= CAP, base = coarse ? looseness(pz, clues) : 0;
+      let best = null;
+      for (const ty of kinds) {
+        for (const c of pool[ty].slice(0, 3)) {
+          const next = [...clues, c];
+          const gain = coarse
+            ? (isPair(c) || ty === "count" ? 0.7 : base - looseness(pz, next))
+            : Math.log(cnt / Math.max(1, countSolutions(pz, next, cnt)));
+          if (gain < 1e-6) { pool[ty].splice(pool[ty].indexOf(c), 1); continue; } // volgt al uit de rest
+          // Sterker dan cap telt niet extra, en een soort die al vaak voorkomt is minder aantrekkelijk.
+          const v = (Math.min(gain, cfg.cap) / (1 + (used[ty] || 0))) * (0.6 + rand() * 0.8);
+          if (!best || v > best.v) best = { c, ty, v };
+        }
       }
-      const useful = tries.filter((x) => x.c < cnt);
-      if (!useful.length) { pool.splice(0, Math.min(8, pool.length)); continue; }
-      let pick;
-      if (cfg.weak) {
-        // Moeilijk: liever een zwakke aanwijzing (niet de sterkste), dat geeft meer puzzelwerk.
-        useful.sort((a, b) => b.c - a.c);
-        pick = useful[Math.floor(rand() * Math.min(3, useful.length))];
-      } else {
-        useful.sort((a, b) => a.c - b.c);
-        pick = useful[0];
-      }
-      clues.push(pool[pick.k]);
-      pool.splice(pick.k, 1);
+      if (!best) continue;
+      clues.push(best.c);
+      pool[best.ty].splice(pool[best.ty].indexOf(best.c), 1);
+      used[best.ty] = (used[best.ty] || 0) + 1;
       cnt = countSolutions(pz, clues, CAP);
     }
     if (cfg.minimize) {
@@ -540,47 +750,54 @@
       // Makkelijk: iedereen krijgt minstens één aanwijzing.
       for (let p = 0; p < pz.n; p++) if (!clues.some((c) => c.p === p)) clues.push({ t: "room", p, a: pz.rooms[pz.sol.cells[p]] });
     }
-    return clues;
+    // Is al bekend in welke kamer iemand was, dan zijn andere aanwijzingen over die kamer overbodig.
+    const aboutRoom = ["notRoom", "either", "roomHas", "roomNot", "size"];
+    return clues.filter((c) => !(aboutRoom.includes(c.t) && clues.some((x) => x.t === "room" && x.p === c.p)));
   }
 
   function generate(cfg, rand) {
     const n = cfg.n;
-    // Verhaal kiezen (vast per puzzelnummer) met de meubels die bij die plek passen.
-    const tier = STORIES[cfg.tier];
-    const story = tier[Math.floor(rand() * tier.length)];
-    const allowed = story.objects || Object.keys(OBJ);
-    const blocked = BLOCKED.filter((o) => allowed.includes(o)), free = FREE.filter((o) => allowed.includes(o));
-    for (let attempt = 0; attempt < 60; attempt++) {
-      const rooms = makeRooms(n, cfg.rooms, rand);
+    // Verhaal kiezen (vast per puzzelnummer), met een paar voorwerpen die bij die plek passen en de namen.
+    const story = pickOne(STORIES[cfg.tier], rand);
+    const things = P.shuffle(THINGS[story.id].split(" "), rand);
+    const blocked = things.filter((o) => !OBJ[o].free).slice(0, cfg.things[0]);
+    const free = things.filter((o) => OBJ[o].free).slice(0, cfg.things[1]);
+    const names = P.shuffle([...NAMES.nl.keys()], rand).slice(0, n - 1).sort((a, b) => a - b).map((k) => [k, rand() < 0.5 ? 0 : 1]);
+    for (let attempt = 0; attempt < 400; attempt++) {
+      const out = makeOutline(n, cfg.shape, rand);
+      const rooms = makeRooms(n, cfg.rooms, out, rand);
       if (!rooms) continue;
       const roomIdx = P.shuffle([...story.rooms.keys()], rand).slice(0, cfg.rooms);
       const obj = Array(n * n).fill(null);
       for (let i = 0; i < n * n; i++) {
+        if (out[i]) continue;
         const x = rand();
-        if (x < 0.16) obj[i] = blocked[Math.floor(rand() * blocked.length)];
-        else if (x < 0.34) obj[i] = free[Math.floor(rand() * free.length)];
+        if (x < 0.18) obj[i] = pickOne(blocked, rand);
+        else if (x < 0.36) obj[i] = pickOne(free, rand);
       }
       // Oplossing: één persoon per rij en kolom, niet op een geblokkeerd vakje,
       // en precies één verdachte samen met het slachtoffer (laatste persoon) in een kamer.
       let sol = null;
-      for (let k = 0; k < 200 && !sol; k++) {
+      for (let k = 0; k < 400 && !sol; k++) {
         const cells = P.shuffle([...Array(n).keys()], rand).map((c, r) => r * n + c);
-        if (cells.some((i) => isBlocked(obj[i]))) continue;
+        if (cells.some((i) => out[i] || isBlocked(obj[i]))) continue;
         P.shuffle(cells, rand);
-        const vRoom = rooms[cells[n - 1]];
+        const vCell = cells[n - 1], vRoom = rooms[vCell];
+        if (obj[vCell] && !OBJ[obj[vCell]].at) continue;
         const withVictim = cells.slice(0, n - 1).map((i, p) => (rooms[i] === vRoom ? p : -1)).filter((p) => p >= 0);
         if (withVictim.length !== 1) continue;
         sol = { cells, culprit: withVictim[0] };
       }
       if (!sol) continue;
-      const pz = { n, rooms, obj, roomIdx, story, sol, cfg };
-      const clues = makeClues(pz, cfg, rand);
+      const info = roomIdx.map((_, rm) => {
+        const cells = [...rooms.keys()].filter((i) => rooms[i] === rm);
+        return { size: cells.length, things: new Set(cells.map((i) => obj[i]).filter(Boolean)) };
+      });
+      // Grootste en kleinste kamer: alleen bruikbaar als er geen twee even groot zijn.
+      const only = (f) => { const v = f(...info.map((x) => x.size)), hit = info.filter((x) => x.size === v); return hit.length === 1 ? info.indexOf(hit[0]) : null; };
+      const pz = { n, rooms, obj, roomIdx, info, big: only(Math.max), small: only(Math.min), names, story, sol, cfg };
+      const clues = makeClues(pz, cfg, rand, attempt > 300);
       if (!clues) continue;
-      // "Niet in de keuken" is overbodig als al bekend is in welke kamer iemand was.
-      for (let k = clues.length - 1; k >= 0; k--) {
-        const c = clues[k];
-        if (c.t === "notRoom" && clues.some((x) => x.t === "room" && x.p === c.p)) clues.splice(k, 1);
-      }
       clues.sort((a, b) => a.p - b.p);
       pz.clues = clues;
       return pz;
@@ -590,36 +807,62 @@
 
   /* ---------------- Tekst ---------------- */
 
-  const personName = (pz, p) => (p === pz.n - 1 ? S(pz).victim : L().names[p]);
+  const suspect = (pz, p) => (NAMES[P.lang] || NAMES.nl)[pz.names[p][0]].split(" ")[pz.names[p][1]];
+  const personName = (pz, p) => (p === pz.n - 1 ? S(pz).victim : suspect(pz, p));
   const roomIn = (pz, rm) => (P.lang === "en" ? ROOM(pz, rm).en : ROOM(pz, rm).nl);
+  const objName = (o) => (P.lang === "en" ? OBJ[o].en : OBJ[o].nl);
   const cap = (s) => s.charAt(0).toUpperCase() + s.slice(1);
+  const low = (s) => s.charAt(0).toLowerCase() + s.slice(1);
+  /** Naam midden in een zin: "de taart", maar "Anna". */
+  const midName = (pz, p) => (p === pz.n - 1 ? low(personName(pz, p)) : personName(pz, p));
 
   function clueText(pz, cl) {
-    const nm = personName(pz, cl.p), victim = cl.p === pz.n - 1, o = (k) => L().obj[k];
-    const edgeNl = { top: "in de bovenste rij", bottom: "in de onderste rij", left: "in de linkerkolom", right: "in de rechterkolom" };
-    const edgeEn = { top: "in the top row", bottom: "in the bottom row", left: "in the left column", right: "in the right column" };
+    const last = pz.n - 1, victim = cl.p === last, nm = cl.p >= 0 ? personName(pz, cl.p) : "";
+    const other = cl.q !== undefined ? midName(pz, cl.q) : "";
     if (P.lang === "en") {
+      const a = (k) => (OBJ[k].an ? "an " : "a ") + OBJ[k].en;
       switch (cl.t) {
         case "room": return `${nm} was ${roomIn(pz, cl.a)}.`;
         case "notRoom": return `${nm} was not ${roomIn(pz, cl.a)}.`;
-        case "on": return victim ? `${nm} was on the ${o(cl.a)}.` : cl.a === "bed" ? `${nm} was lying in bed.` : `${nm} was sitting on a chair.`;
-        case "next": return `${nm} was next to a ${o(cl.a)}.`;
-        case "edge": return `${nm} was ${edgeEn[cl.a]}.`;
+        case "either": return `${nm} was ${roomIn(pz, cl.a)} or ${roomIn(pz, cl.b)}.`;
+        case "on": return victim ? `${nm} was ${OBJ[cl.a].atEn}.` : `${nm} ${OBJ[cl.a].onEn}.`;
+        case "floor": return `${nm} was on an empty square, not on or in anything.`;
+        case "next": return `${nm} was next to ${a(cl.a)}.`;
+        case "notNext": return `${nm} was not next to ${a(cl.a)}.`;
+        case "roomHas": return `${nm} was in a room with ${a(cl.a)}.`;
+        case "roomNot": return `${nm} was in a room without ${a(cl.a)}.`;
+        case "size": return `${nm} was in the ${cl.a === "big" ? "largest" : "smallest"} room.`;
+        case "with": return `${nm} was in the same room as ${other}.`;
+        case "side": return `${nm} was further ${{ left: "left", right: "right", up: "up", down: "down" }[cl.a]} on the map than ${other}.`;
+        case "edge": return `${nm} was ${{ top: "in the top row", bottom: "in the bottom row", left: "in the left column", right: "in the right column" }[cl.a]}.`;
         case "alone": return `${nm} was alone in a room.`;
         case "row": return `${nm} was in row ${cl.a + 1} (counting from the top).`;
         case "col": return `${nm} was in column ${cl.a + 1} (counting from the left).`;
+        case "empty": return `There was nobody ${roomIn(pz, cl.a)}, and ${midName(pz, last)} wasn't there either.`;
+        case "count": return cl.k === 1 ? `There was exactly one suspect ${roomIn(pz, cl.a)}.` : `There were exactly ${cl.k} suspects ${roomIn(pz, cl.a)}.`;
       }
+      return "";
     }
-    const verb = victim ? S(pz).verb || "was" : "was";
+    const verb = victim ? S(pz).verb || "was" : "was", stood = victim ? verb : "stond", een = (k) => "een " + OBJ[k].nl;
     switch (cl.t) {
       case "room": return `${nm} ${verb} ${roomIn(pz, cl.a)}.`;
       case "notRoom": return `${nm} ${verb} niet ${roomIn(pz, cl.a)}.`;
-      case "on": return victim ? `${nm} ${verb} op ${cl.a === "bed" ? "het bed" : "een stoel"}.` : cl.a === "bed" ? `${nm} lag in bed.` : `${nm} zat op een stoel.`;
-      case "next": return `${nm} ${victim ? verb : "stond"} naast een ${o(cl.a)}.`;
-      case "edge": return `${nm} ${verb} ${edgeNl[cl.a]}.`;
+      case "either": return `${nm} ${verb} ${roomIn(pz, cl.a)} of ${roomIn(pz, cl.b)}.`;
+      case "on": return victim ? `${nm} ${verb} ${OBJ[cl.a].at}.` : `${nm} ${OBJ[cl.a].on}.`;
+      case "floor": return `${nm} ${stood} op een leeg vakje, dus nergens op of in.`;
+      case "next": return `${nm} ${stood} naast ${een(cl.a)}.`;
+      case "notNext": return `${nm} ${stood} niet naast ${een(cl.a)}.`;
+      case "roomHas": return `${nm} ${verb} in een kamer met ${een(cl.a)}.`;
+      case "roomNot": return `${nm} ${verb} in een kamer zonder ${OBJ[cl.a].nl}.`;
+      case "size": return `${nm} ${verb} in de ${cl.a === "big" ? "grootste" : "kleinste"} kamer.`;
+      case "with": return `${nm} was in dezelfde kamer als ${other}.`;
+      case "side": return `${nm} ${stood} ${{ left: "verder naar links", right: "verder naar rechts", up: "hoger op de kaart", down: "lager op de kaart" }[cl.a]} dan ${other}.`;
+      case "edge": return `${nm} ${verb} ${{ top: "in de bovenste rij", bottom: "in de onderste rij", left: "in de linkerkolom", right: "in de rechterkolom" }[cl.a]}.`;
       case "alone": return `${nm} was helemaal alleen in een kamer.`;
       case "row": return `${nm} ${verb} in rij ${cl.a + 1} (van boven geteld).`;
       case "col": return `${nm} ${verb} in kolom ${cl.a + 1} (van links geteld).`;
+      case "empty": return `${cap(roomIn(pz, cl.a))} was niemand, en ${midName(pz, last)} was daar ook niet.`;
+      case "count": return cl.k === 1 ? `${cap(roomIn(pz, cl.a))} was precies één verdachte.` : `${cap(roomIn(pz, cl.a))} waren precies ${cl.k} verdachten.`;
     }
     return "";
   }
@@ -629,36 +872,78 @@
   function objIcon(o) {
     const sp = el("span", "sp-obj" + (isBlocked(o) ? " blocked" : ""));
     if (OBJ[o].svg) sp.innerHTML = OBJ[o].svg; else sp.textContent = OBJ[o].emoji;
-    sp.title = L().obj[o];
+    sp.title = objName(o);
     return sp;
   }
 
   function token(pz, p) {
     if (p === pz.n - 1) return el("span", "sp-token victim", pz.story.icon);
-    const tk = el("span", "sp-token", L().names[p][0]);
+    const tk = el("span", "sp-token", suspect(pz, p)[0]);
     tk.style.setProperty("--h", (p * 360) / (pz.n - 1) + 15);
     return tk;
   }
 
+  const roomLabel = (pz, rm) => (P.lang === "en" ? ROOM(pz, rm).enL : ROOM(pz, rm).nlL);
+
   function buildBoard(pz, cls) {
-    const n = pz.n;
+    const n = pz.n, at = (r, c) => (r < 0 || c < 0 || r >= n || c >= n ? OUT : pz.rooms[r * n + c]);
     const g = el("div", "sp-grid " + (cls || ""));
     g.style.setProperty("--n", n);
-    const labelled = new Set();
+    // Naam van de kamer: liefst gewoon horizontaal; past dat niet in een smalle kamer, dan rechtop.
+    const label = {};
+    for (let i = 0; i < n * n; i++) {
+      const rm = pz.rooms[i];
+      if (rm === OUT) continue;
+      const r = (i / n) | 0, c = i % n;
+      let run = 1, tall = 1;
+      while (at(r, c + run) === rm) run++;
+      while (at(r + tall, c) === rm) tall++;
+      const need = roomLabel(pz, rm).length * 0.11;        // breedte van de naam, in vakjes
+      const fits = run >= need;
+      const best = fits || run >= tall ? { i, run, up: false } : { i, run: tall, up: true };
+      best.v = (fits ? 100 : 0) + best.run;
+      if (!label[rm] || best.v > label[rm].v) label[rm] = best;
+    }
     const cells = [];
     for (let i = 0; i < n * n; i++) {
       const r = (i / n) | 0, c = i % n, rm = pz.rooms[i];
       const d = el("div", "sp-cell");
-      d.style.setProperty("--hue", HUES[pz.roomIdx[rm] % HUES.length]);
-      if (c < n - 1 && pz.rooms[i + 1] !== rm) d.classList.add("br");
-      if (r < n - 1 && pz.rooms[i + n] !== rm) d.classList.add("bb");
-      if (!labelled.has(rm)) { labelled.add(rm); d.append(el("span", "sp-room", P.lang === "en" ? ROOM(pz, rm).enL : ROOM(pz, rm).nlL)); }
+      if (rm === OUT) d.classList.add("out");
+      else d.style.setProperty("--hue", HUES[pz.roomIdx[rm] % HUES.length]);
+      if (at(r, c + 1) !== rm) d.classList.add("br");
+      if (at(r + 1, c) !== rm) d.classList.add("bb");
+      if (c === 0 && rm !== OUT) d.classList.add("bl");
+      if (r === 0 && rm !== OUT) d.classList.add("bt");
+      if (rm !== OUT && label[rm].i === i) {
+        const name = roomLabel(pz, rm), sp = el("span", "sp-room" + (label[rm].up ? " up" : ""), name);
+        sp.style.setProperty("--fit", Math.min(0.14, (label[rm].run * 0.92) / (name.length * 0.58)).toFixed(3));
+        d.append(sp);
+      }
       if (pz.obj[i]) d.append(objIcon(pz.obj[i]));
       d.append(el("span", "sp-slot"));
       g.append(d);
       cells.push(d);
     }
     return { g, cells };
+  }
+
+  const present = (pz) => [...new Set(pz.obj.filter(Boolean))].sort((a, b) => !!OBJ[a].free - !!OBJ[b].free);
+
+  /** Wat betekenen de plaatjes? */
+  function legend(pz) {
+    const d = el("div", "sp-legend");
+    present(pz).forEach((o) => { const x = el("span"); x.append(objIcon(o), " " + objName(o)); d.append(x); });
+    return d;
+  }
+
+  /** Aanwijzingen die niet over één persoon gaan. */
+  function generalClues(pz) {
+    const list = pz.clues.filter((c) => c.p < 0);
+    if (!list.length) return null;
+    const box = el("div", "sp-general"), ul = el("ul");
+    list.forEach((c) => ul.append(el("li", null, clueText(pz, c))));
+    box.append(el("strong", null, P.lang === "en" ? "🔎 Also known" : "🔎 Ook bekend"), ul);
+    return box;
   }
 
   function suspectList(pz, onPick) {
@@ -686,8 +971,16 @@
     const rule = P.lang === "en"
       ? `The ${s.culprit} is the only person who was in a room with ${v}.`
       : `De ${s.culprit} is de enige die samen met ${v} in een kamer was.`;
-    const hasBed = !pz.story.objects || pz.story.objects.includes("bed");
-    return [t("spRule1"), t(hasBed ? "spRule2" : "spRule2NoBed"), rule];
+    const en = P.lang === "en", or = en ? " or " : " of ";
+    const list = (os) => { const w = os.map(objName); return w.length > 1 ? w.slice(0, -1).join(", ") + or + w[w.length - 1] : w[0]; };
+    const no = present(pz).filter(isBlocked), yes = present(pz).filter((o) => !isBlocked(o));
+    const out = [t("spRule1")];
+    if (no.length) out.push(en ? `Nobody can be on a square with a ${list(no)}.` : `Op een vakje met een ${list(no)} kan niemand staan.`);
+    if (yes.length) out[out.length - 1] += en ? ` A ${list(yes)} is fine.` : ` Een ${list(yes)} mag wel.`;
+    if (pz.clues.some((c) => c.t === "next" || c.t === "notNext")) out.push(t("spRuleNext"));
+    if (pz.clues.some((c) => c.t === "size")) out.push(t("spRuleSize"));
+    if (pz.rooms.includes(OUT)) out.push(t("spRuleOut"));
+    return [...out, rule];
   }
 
   /* ---------------- Interactief ---------------- */
@@ -713,11 +1006,13 @@
     const noteRow = el("div", "sp-noterow");
     noteRow.append(noteBtn, el("span", "sp-notehelp", HX().notesHelp));
     const hint = P.hintBox();
-    board.append(story, g, noteRow, hint.el, tools);
+    board.append(story, g, legend(pz), noteRow, hint.el, tools);
 
     const side = el("div", "sp-side");
     side.append(el("h3", null, t("spSuspects")));
     const { ul, items } = suspectList(pz, (p) => { sel = sel === p ? null : p; render(); });
+    const general = generalClues(pz);
+    if (general) side.append(general);
     side.append(ul);
     const accuse = el("div", "sp-accuse");
     side.append(accuse);
@@ -733,7 +1028,7 @@
     const toast = (msg) => opts.toast && opts.toast(msg);
 
     cells.forEach((d, i) => d.addEventListener("click", () => {
-      if (solved) return;
+      if (solved || pz.rooms[i] === OUT) return;
       hintCells.clear();
       const occupant = place.indexOf(i);
       if (noteMode) {
@@ -801,7 +1096,7 @@
           [...pnotes[i]].sort((a, b) => a - b).forEach((q) => { const tk = token(pz, q); tk.classList.add("mini"); box.append(tk); });
           slot.append(box);
         }
-        d.classList.toggle("target", sel !== null && !isBlocked(pz.obj[i]));
+        d.classList.toggle("target", sel !== null && canStand(pz, i));
         d.classList.toggle("hint", hintCells.has(i));
       });
       noteBtn.classList.toggle("on", noteMode);
@@ -816,7 +1111,7 @@
     function renderAccuse() {
       accuse.innerHTML = "";
       if (solved) {
-        accuse.append(el("p", "sp-verdict", t("spVerdict", { name: L().names[pz.sol.culprit], who: S(pz).culprit })));
+        accuse.append(el("p", "sp-verdict", t("spVerdict", { name: suspect(pz, pz.sol.culprit), who: S(pz).culprit })));
         return;
       }
       if (place.some((c) => c < 0)) return;
@@ -824,7 +1119,7 @@
       const row = el("div", "sp-accuse-row");
       for (let p = 0; p < victim; p++) {
         const b = el("button", "btn sm");
-        b.append(token(pz, p), " " + L().names[p]);
+        b.append(token(pz, p), " " + suspect(pz, p));
         b.onclick = () => accuseP(p);
         row.append(b);
       }
@@ -863,8 +1158,15 @@
       const cand = candidates(pz, pz.clues);
       const free = (i) => !usedR.has((i / n) | 0) && !usedC.has(i % n) && place.indexOf(i) < 0;
       const opt = {};
-      open.forEach((p) => (opt[p] = cand[p].filter(free)));
-      const why = (p) => pz.clues.filter((c) => c.p === p && c.t !== "alone").map((c) => "“" + clueText(pz, c) + "”").join(" ");
+      const pairs = pz.clues.filter(isPair);
+      open.forEach((p) => (opt[p] = cand[p].filter((i) => free(i) && place.every((j, q) => j < 0 || pairOk(pz, pairs, p, i, q, j)))));
+      // Twee mensen die iets met elkaar te maken hebben: er moet voor allebei nog een plek zijn.
+      const linked = (p, q) => pairs.some((c) => (c.p === p && c.q === q) || (c.p === q && c.q === p));
+      const start = { ...opt };
+      open.forEach((p) => open.forEach((q) => {
+        if (p !== q && linked(p, q)) opt[p] = opt[p].filter((i) => start[q].some((j) => (i / n | 0) !== (j / n | 0) && i % n !== j % n && pairOk(pz, pairs, p, i, q, j)));
+      }));
+      const why = (p) => pz.clues.filter((c) => c.p === p || c.q === p || c.t === "empty").map((c) => "“" + clueText(pz, c) + "”").join(" ");
       const taken = usedR.size ? X.taken : "";
       // 2) Nog maar één plek
       for (const p of open) if (opt[p].length === 1) {
@@ -949,12 +1251,15 @@
     page.append(P.printHeader(pz.story.icon + " " + S(pz).title, opts.subtitle, true));
     page.append(el("p", "prule", S(pz).intro));
     const wrap = el("div", "sp-print");
-    wrap.append(buildBoard(pz, "print").g);
-    const side = el("div");
+    const left = el("div");
+    left.append(buildBoard(pz, "print").g, legend(pz));
+    wrap.append(left);
+    const side = el("div"), general = generalClues(pz);
+    if (general) side.append(general);
     side.append(suspectList(pz).ul);
     wrap.append(side);
     page.append(wrap);
-    rules(pz).forEach((r) => page.append(el("p", "prule", r)));
+    page.append(el("p", "prule", rules(pz).join(" ")));
     page.append(el("p", "sp-answer", cap(S(pz).culprit) + ": ____________________"));
     root.append(page);
 
@@ -963,7 +1268,7 @@
       p2.append(P.printHeader(t("solution"), opts.subtitle));
       const { g, cells } = buildBoard(pz, "print small");
       pz.sol.cells.forEach((c, p) => cells[c].querySelector(".sp-slot").append(token(pz, p)));
-      p2.append(g, el("p", "sp-answer", t("spVerdict", { name: L().names[pz.sol.culprit], who: S(pz).culprit })));
+      p2.append(g, el("p", "sp-answer", t("spVerdict", { name: suspect(pz, pz.sol.culprit), who: S(pz).culprit })));
       root.append(p2);
     }
   }
@@ -982,5 +1287,5 @@
   });
 
   // Voor tests
-  P.speur = { countSolutions };
+  P.speur = { countSolutions, generate, clueText, CFG, STORIES, THINGS, OBJ, buildBoard };
 })();
